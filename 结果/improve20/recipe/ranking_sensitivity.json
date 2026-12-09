@@ -1,0 +1,44 @@
+{
+  "all": {
+    "0|0|feature|freq|rnn": 83,
+    "0|0|feature|patch|rnn": 66,
+    "0|0|feature|invert|trans": 35,
+    "0|0|feature|token|rnn": 34,
+    "0|0|temporal|none|mlp": 22,
+    "0|0|temporal|invert|trans": 15,
+    "0|0|feature|freq|trans": 6,
+    "0|1|temporal|invert|mlp": 4,
+    "0|0|temporal|token|mlp": 3,
+    "0|0|temporal|invert|mlp": 3,
+    "0|0|feature|none|mlp": 2,
+    "0|0|feature|patch|trans": 1,
+    "0|1|temporal|none|mlp": 1
+  },
+  "archive": {
+    "0|0|feature|patch|rnn": 146,
+    "0|0|feature|token|rnn": 36,
+    "0|0|feature|invert|trans": 35,
+    "0|0|temporal|none|mlp": 22,
+    "0|0|temporal|invert|trans": 15,
+    "0|0|feature|patch|trans": 8,
+    "0|1|temporal|invert|mlp": 4,
+    "0|0|temporal|token|mlp": 3,
+    "0|0|temporal|invert|mlp": 3,
+    "0|0|feature|none|mlp": 2,
+    "0|1|temporal|none|mlp": 1
+  },
+  "exclusion": {
+    "omit_M4": {
+      "all": "0|0|feature|patch|rnn",
+      "archive": "0|0|feature|patch|rnn"
+    },
+    "omit_PEMS": {
+      "all": "0|0|feature|invert|mlp",
+      "archive": "0|0|feature|invert|mlp"
+    },
+    "only_8_OT": {
+      "all": "1|1|temporal|invert|rnn",
+      "archive": "1|1|temporal|invert|rnn"
+    }
+  }
+}

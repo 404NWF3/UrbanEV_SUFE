@@ -1,0 +1,67 @@
+UrbanEV 机器学习期末大作业
+
+阅读与编辑
+
+打开 UrbanEV_期末大作业.pdf 阅读论文，编辑 UrbanEV_期末大作业.tex 修改正文。“图表”保存编译所需的矢量图、数值行与原始数据复核段落。解压后保留目录结构。在主文件开头的 paperteam 宏中填写实际成员和学号。
+
+在项目目录用 XeLaTeX 编译两次，更新交叉引用并生成 UrbanEV.pdf。以下命令已在 TeX Live 2026 上验证。
+    xelatex -jobname=UrbanEV -halt-on-error UrbanEV_期末大作业.tex
+    xelatex -jobname=UrbanEV -halt-on-error UrbanEV_期末大作业.tex
+
+数据获取
+
+区域小时表来自 https://github.com/IntelligentSystemsLab/UrbanEV/tree/44f2aa0c8d89f192bce00bafb0def74a21b39c68/data
+数据/occupancy.csv 与 数据/inf.csv 已附。data.py 会校验两个文件的 SHA-256，缺文件时按固定提交下载。哈希同时记录在 结果/data_audit.json。
+作者数据说明见 https://doi.org/10.1038/s41597-025-04874-4 和 https://doi.org/10.5061/dryad.np5hqc04z 。
+五分钟原始站点表取自作者镜像 https://drive.google.com/drive/folders/1VUgdb8uNgmtvO93BHBK_OrSxjndrF-48 中的 UrbanEVDataset.zip。配套的 数据/causal_hourly.npz 保存从 1,362 份站点记录派生的区域整点忙碌桩数、整点精确观测标志和区域编号。缺失区域整点以 NaN 表示。压缩原档允许从作者处获取并重新聚合。
+
+复现实验
+
+本次使用 Python 3.13.9、CPU 版 PyTorch 和 实验/requirements.txt 所列依赖。复现原课程模型、紧凑版 A 至 D、xPatch 与两套数据口径可在本目录依次运行以下命令。
+    python -m pip install -r 实验/requirements.txt
+    python 实验/run.py
+
+从原始五分钟站点 ZIP 开始重建，可向同一入口传入已下载的原档。
+    python 实验/run.py --archive "UrbanEVDataset.zip"
+
+复现顺序为探索数据、拟合课程模型与神经网络、冻结验证选择、测试打分、评估、原始数据复核、独立核对和重新生成论文图表。浮点结果在不同库版本或 CPU 上可能存在差异。工作缓存默认位于系统临时目录的 urbanev-hourly-1248-v1 子目录。可在运行前设置 URBANEV_WORK 指向自己的目录。
+
+主要结果文件
+
+结果/split_eda.csv、episodes.csv、eda_by_month.csv 与 threshold_distance.csv 对应样本构成、事件时长、月份和距阈值的风险。
+结果/tab_validation.csv、deep_validation.csv 保留所有候选的验证成绩。以 locked 命名的两张表保存测试前确定的配置。
+结果/test_metrics.csv 每行对应一个模型或基线。ap 为整体平均精确率，onset_ap 为当前正常子集的平均精确率，hits 为同一全域 1% 名单中的新发命中数。precision 与 recall 的真阳性包含持续高位和新发。fp_zone_day 的分母为 275 个区域乘 59 天。
+结果/test_transitions.csv、test_distance.csv、test_month.csv、test_day.csv 对应预测误差和时间分组。paired_bootstrap.csv 中的差值单位为百分点。budget.csv、threshold_transfer.csv 和 normal_only_policy.csv 分别改变预算、评价标签或候选资格。
+结果/causal_source.json 记录原始站点输入的标识。causal_coverage.csv 与 causal_comparison.csv 给出重建后的可评分范围和同候选对照。
+图表中的数字来自上述 CSV。verify.py 独立按公开原表对齐区域和时间，用阈值并列分组重算 AP，用 pandas 逐日取前 66 条重算主表。
+
+作者源码对照实验（论文第 4 节）
+
+新增 DLinear、Informer、PatchTST、TimeMixer 和 iTransformer。前四者每次接收本区历史，iTransformer 另设单区和 275 区联合输入两个条件。实验/frontier_models 中保存了五个固定提交的源码、许可证、获取脚本和两份中文配置说明，训练时无需下载作者仓库。两种 iTransformer 均先打乱目标时刻，再分为 128 批，监督同一批区域小时。全区条件每次对同一时刻的 275 区同时预测，仅对抽中区域计损失。其他模型沿用随机样本顺序，批量 512。Informer 和 TimeMixer 分别用 64、128 条的微批量累加梯度后更新，Informer 的批归一化按实际微批量计算。六种配置均使用 AdamW（学习率 0.002、权重衰减 0.001），每个种子训练 5 轮，监控原 32,768 条验证样本的 MSE，取最小值首次出现的轮次。功能核验、配置和参数量详见实验/frontier_models 中两份说明。
+
+本次使用中科算联集群，Python 3.12.2、PyTorch 2.4.1+cu118、NumPy 1.26.4、pandas 2.2.2、scikit-learn 1.5.1。18 组训练全部使用 NVIDIA GeForce RTX 4090。每个种子的五轮验证损失、选中轮次、权重和完整测试预测保存在 结果/frontier_runs/<模型>-<种子>/。test_predictions.npz 中的 score 为未经截断的一步回归值，先按目标小时、再按数值区域编号升序存储，与 Panel.ids("test") 一一对应。
+
+从随附的 18 组训练预测和 Timer 冻结推理结果重建论文数值、独立核算测试 AP、误差和每日前 66 条名单，可在作业根目录运行以下命令。
+    python 实验/frontier_results.py
+输出为 结果/frontier_test_metrics.csv、frontier_validation.csv、frontier_epochs.csv、frontier_test_day.csv 和 图表/frontier_rows.tex。种子 17 用于论文主列，种子 29、43 用于检验训练波动。
+
+从头重训可用单机运行下列命令，算力不足时将 cuda 改为 cpu。指定新的工作目录可与随附的预测并存。程序会跳过同目录已完成的配置。
+    python 实验/frontier.py --all --device cuda --out /tmp/urbanev-frontier-new
+    python 实验/frontier_results.py --runs /tmp/urbanev-frontier-new
+以下命令只训练全区 iTransformer 的主种子。
+    python 实验/frontier.py --model iTransformer-275 --seed 17 --device cuda --out /tmp/urbanev-frontier-new
+按项目的集群指引配置好 SSH 后，也可复用 实验/frontier_cluster/transfer.sh 的 upload、submit 和 download 子命令分发并回收任务。实际端点、队列及环境路径可按个人配置调整。
+
+冻结权重的 Timer（论文第 4.4 节）
+
+Timer 使用作者发布的 ICML 2024 预测权重 Timer_forecast_1.0，全部参数冻结。每个目标使用同一区域真实存在的前 672 条公开小时记录，将下一段 96 步预测的第一个值作为一小时预警分数。零样本参照与前述五个作者模型有不同的训练来源和输入长度。结果/timer_zeroshot/run.json 记录原始权重哈希、模型张量哈希、计算环境与测试成绩，test_predictions.npz 按相同的目标顺序保存完整打分。重算该模型的 AP、误差和前 66 条命中，可与 18 组从头训练的打分一起运行 实验/frontier_results.py。
+
+如需重新推理，可从作者固定版本的 scripts/README.md 所链接的 checkpoints 文件夹下载 Timer_forecast_1.0.ckpt。按下列步骤提取模型参数并使用本地输入重算。生成的预测默认写入 结果/timer_zeroshot。prepare 建议使用 PyTorch 2.10（CPU 即可），集群 score 使用 PyTorch 2.4.1。
+    python 实验/timer_zeroshot.py prepare /path/to/Timer_forecast_1.0.ckpt /tmp/Timer_weights.pt
+    python 实验/timer_zeroshot.py score --weights /tmp/Timer_weights.pt --device cuda --out /tmp/urbanev-timer-new
+    python 实验/frontier_results.py --timer-dir /tmp/urbanev-timer-new
+作者代码与下载入口见 https://github.com/thuml/Large-Time-Series-Model/tree/1ff8d1afc073182e6d46022069ff32470ab47945/scripts 。
+
+课程提交依据
+
+专项期末项目说明要求在 12 月 24 日前于 Canvas 提交报告 PDF 和课程提供的原创性承诺书。小组成员应按课程要求核对内容，使用本人的电子签名完成承诺书。

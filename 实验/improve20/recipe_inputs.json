@@ -1,0 +1,368 @@
+{
+  "forecaster": "https://github.com/AdityaLab/TimeRecipe/tree/0c8a8db9e2d38b5f68e3a78f199b65f5cdfffeb5",
+  "notebook": "https://github.com/AdityaLab/TimeRecipe/blob/0c8a8db9e2d38b5f68e3a78f199b65f5cdfffeb5/notebook/lightgbm_s.ipynb",
+  "rank_source": "https://github.com/AdityaLab/TimeRecipeResults/tree/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book",
+  "profile_source": "https://github.com/decisionintelligence/TFB/blob/889459188ec89c9cb3c7e5ec40f30b8c0c5c2529/characteristics_extractor/Characteristics_Extractor.py",
+  "files": [
+    {
+      "file": "etth1.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/ETT-small/ETTh1.csv?download=1",
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    {
+      "file": "etth2.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/ETT-small/ETTh2.csv?download=1",
+      "sha256": "a3dc2c597b9218c7ce1cd55eb77b283fd459a1d09d753063f944967dd6b9218b"
+    },
+    {
+      "file": "ettm1.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/ETT-small/ETTm1.csv?download=1",
+      "sha256": "6ce1759b1a18e3328421d5d75fadcb316c449fcd7cec32820c8dafda71986c9e"
+    },
+    {
+      "file": "ettm2.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/ETT-small/ETTm2.csv?download=1",
+      "sha256": "db973ca252c6410a30d0469b13d696cf919648d0f3fd588c60f03fdbdbadd1fd"
+    },
+    {
+      "file": "ili.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/illness/national_illness.csv?download=1",
+      "sha256": "93601f64d2566dc796ca4305adad8b8560c2db1a1ff04543c3bd813a7263570a"
+    },
+    {
+      "file": "ecl.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/electricity/electricity.csv?download=1",
+      "sha256": "7e45845d54c5219bad0ae6bc1b5316cf8ff9cead5d33fa998a5a51c2e4a497ad"
+    },
+    {
+      "file": "weather.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/weather/weather.csv?download=1",
+      "sha256": "34ee981d07313e51da2a50bb600072c8ae4a69cb4b0651f4cb93a069d7a2ba63"
+    },
+    {
+      "file": "exchange.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/exchange_rate/exchange_rate.csv?download=1",
+      "sha256": "48b4d9d3d508f5104162e85b9a6042e3557fde11aa9f2944eba8c0d0efc89842"
+    },
+    {
+      "file": "M4Daily.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/m4/Daily-train.csv?download=1",
+      "sha256": "78e94591c60c06309f1e544fd7b2ccba28f3616b01913dd336a1d1d98483a1ec"
+    },
+    {
+      "file": "M4Hourly.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/m4/Hourly-train.csv?download=1",
+      "sha256": "ea59b7783573c49077a835ab6465c7d66f1474783360f310988a9a737fbca62f"
+    },
+    {
+      "file": "M4Weekly.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/m4/Weekly-train.csv?download=1",
+      "sha256": "d478d3f6ed673e6ed3c2cb0fbed5425f72eedd51318ebebeb0b5ecfcefc37714"
+    },
+    {
+      "file": "M4Monthly.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/m4/Monthly-train.csv?download=1",
+      "sha256": "63aaa56198b4a22279a2fec541f56921f3bed6d8e0f84e550206df9276f2e9b9"
+    },
+    {
+      "file": "M4Quarterly.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/m4/Quarterly-train.csv?download=1",
+      "sha256": "4450678cd493aa965c14bde984a5b62a66d8c3b2f7af1e53779bc91ff008ccdc"
+    },
+    {
+      "file": "M4Yearly.csv",
+      "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/2b66e59ee19dac8f6f19fb5d4997f289fdfea357/m4/Yearly-train.csv?download=1",
+      "sha256": "6aa668d4f04654c0bf5f07b266a51c556f0df2faf4709f852653755396a249e4"
+    },
+    {
+      "file": "PEMS03.parquet",
+      "url": "https://huggingface.co/datasets/Davidham3/pems-stsgcn/resolve/c4a988ceca7f330a2283db6aeddf765dd6eac63f/PEMS03/PEMS03_series.parquet?download=1",
+      "sha256": "66ccabdb64f09deac6ef58e5bed116349a6cef8a79be6d19a527adcec7768525"
+    },
+    {
+      "file": "PEMS04.parquet",
+      "url": "https://huggingface.co/datasets/Davidham3/pems-stsgcn/resolve/c4a988ceca7f330a2283db6aeddf765dd6eac63f/PEMS04/PEMS04_series.parquet?download=1",
+      "sha256": "39de0b3d83ece4543c9bd500e692dbe983cce5e6c1648dd7895b27222de2413d"
+    },
+    {
+      "file": "PEMS07.parquet",
+      "url": "https://huggingface.co/datasets/Davidham3/pems-stsgcn/resolve/c4a988ceca7f330a2283db6aeddf765dd6eac63f/PEMS07/PEMS07_series.parquet?download=1",
+      "sha256": "c67f33013c22360db2bebe4f6f344cefceb6effb08994cbfd6d773dd168f8ff5"
+    },
+    {
+      "file": "PEMS08.parquet",
+      "url": "https://huggingface.co/datasets/Davidham3/pems-stsgcn/resolve/c4a988ceca7f330a2283db6aeddf765dd6eac63f/PEMS08/PEMS08_series.parquet?download=1",
+      "sha256": "7d9143f9271f1819217de56940959e8b14a23c23824dc6cb7cc4ef641976b1b8"
+    },
+    {
+      "file": "rank_book/M4_Daily_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/M4_Daily_s.txt",
+      "sha256": "3370bdbfe4e8b513092c469ed56ae1fdb6d5faa3561ec85a64078373941026c4"
+    },
+    {
+      "file": "rank_book/M4_Hourly_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/M4_Hourly_s.txt",
+      "sha256": "8680efcb9ede201500ef72815512610a4b620edf033c4d2f45bd5d4c41bf16a4"
+    },
+    {
+      "file": "rank_book/M4_Monthly_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/M4_Monthly_s.txt",
+      "sha256": "3b7324600eaef40fce3b9ec23de8afa2af6318fec59f2a750dba23dd96c6bcac"
+    },
+    {
+      "file": "rank_book/M4_Quarterly_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/M4_Quarterly_s.txt",
+      "sha256": "12fc72c963592e89888b9159c1dda42ba88a55d69d6107744053b17212057ae5"
+    },
+    {
+      "file": "rank_book/M4_Weekly_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/M4_Weekly_s.txt",
+      "sha256": "68a6236fd268edc0df017f6b016bd788620c810ec83e516a8fdd2bf9fac3f585"
+    },
+    {
+      "file": "rank_book/M4_Yearly_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/M4_Yearly_s.txt",
+      "sha256": "b6d15664e7870dcb473b4444b06687197b0773d48c76c82852275bb08a7e71d3"
+    },
+    {
+      "file": "rank_book/PEMS03_12_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS03_12_s.txt",
+      "sha256": "2d8a3410edb4bfa393ce26685dc6aa40012ecec2c70a16773ffcf3685e408397"
+    },
+    {
+      "file": "rank_book/PEMS03_24_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS03_24_s.txt",
+      "sha256": "5e0cd236c6065884955bb1910bf341ed484dde08ec4562573bdd5be1cbf6e303"
+    },
+    {
+      "file": "rank_book/PEMS03_36_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS03_36_s.txt",
+      "sha256": "e7e1ff6dbbe0525cef54ec2050372b0ecc8ce8112521bbefd0a2612f09b475b9"
+    },
+    {
+      "file": "rank_book/PEMS03_48_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS03_48_s.txt",
+      "sha256": "d9fc733e33f232ab5ab7d3c9a4cc4987a100e4ff47af6894a01c4d601aacc7a9"
+    },
+    {
+      "file": "rank_book/PEMS04_12_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS04_12_s.txt",
+      "sha256": "6f9d3f259a14507610b2fa7e37128bcb7d3e12aa1ccdcb002d9b86934ab8412f"
+    },
+    {
+      "file": "rank_book/PEMS04_24_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS04_24_s.txt",
+      "sha256": "198840a10574fc576b07bb96feccf170afc7065b17470395e20760d5a6ef54ec"
+    },
+    {
+      "file": "rank_book/PEMS04_36_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS04_36_s.txt",
+      "sha256": "cff9e53ebb0285bf3303641aef8e158d723ce39513b184b4ba3d6f4d7e3260fa"
+    },
+    {
+      "file": "rank_book/PEMS04_48_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS04_48_s.txt",
+      "sha256": "61f93a3153562e3a8dcf53c7edf5145837ba1d6e8281d9e05dedad51bffb7b96"
+    },
+    {
+      "file": "rank_book/PEMS07_12_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS07_12_s.txt",
+      "sha256": "6e58ed0ecc3226fe40e88083dad8faa1771cb2c4a64884dcac4b988dccdc517b"
+    },
+    {
+      "file": "rank_book/PEMS07_24_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS07_24_s.txt",
+      "sha256": "0861200585e2e9dc5b97f1fa59ed3b753f5688d59bf68966d1a931ff28149c26"
+    },
+    {
+      "file": "rank_book/PEMS07_36_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS07_36_s.txt",
+      "sha256": "0605ec6f4304289d196a5bff8a93e8917cae8d28115f3558fd98ef7bbba0ca2a"
+    },
+    {
+      "file": "rank_book/PEMS07_48_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS07_48_s.txt",
+      "sha256": "0db2cc5951444e996be6af859a8b68cfa2ba7a1eeb7ed30f4910891a580f1b6c"
+    },
+    {
+      "file": "rank_book/PEMS08_12_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS08_12_s.txt",
+      "sha256": "4fe7000950102142c12edd29fe0c505fd3cdefa5a55f8d3bd6ebda7cf27c271d"
+    },
+    {
+      "file": "rank_book/PEMS08_24_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS08_24_s.txt",
+      "sha256": "8ca0970fa0bad71c8aee4547ace51cea387244b0abbae64d1266f024a2d4a330"
+    },
+    {
+      "file": "rank_book/PEMS08_36_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS08_36_s.txt",
+      "sha256": "8f054a214afb27d993bfbdc266fb68621f82acfa5d44975b9baf184ef4e6368e"
+    },
+    {
+      "file": "rank_book/PEMS08_48_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/PEMS08_48_s.txt",
+      "sha256": "e5148fd588850e19a61463310a38a85e87eb29f8108667bc0066088dd9aa7c58"
+    },
+    {
+      "file": "rank_book/ecl_192_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ecl_192_s.txt",
+      "sha256": "b8f3ae76de8e68d7a0440b852e82cd460bf796a6d479dc8177f2102d3796b2b2"
+    },
+    {
+      "file": "rank_book/ecl_336_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ecl_336_s.txt",
+      "sha256": "722aec888914e410bfe339e29eaaae88592a9d3084edbc01eaa3d853d8e6b316"
+    },
+    {
+      "file": "rank_book/ecl_720_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ecl_720_s.txt",
+      "sha256": "be4b906031af4a1f76a6d8cb48192955c2788528e5e698aa2d20f6aa8c9e48ab"
+    },
+    {
+      "file": "rank_book/ecl_96_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ecl_96_s.txt",
+      "sha256": "2c5f5ed8140e5e3bfbd6ef729135730e3bd6622985f97d05e813b0431c9a28d8"
+    },
+    {
+      "file": "rank_book/etth1_192_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/etth1_192_s.txt",
+      "sha256": "75134ee791ec3968131c7a918b137c85dfea2a9c508ee91670ec041be9b6d67b"
+    },
+    {
+      "file": "rank_book/etth1_336_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/etth1_336_s.txt",
+      "sha256": "982062dd70493c1c33d6455cb929fdc54807a0ecfd2868c66aa42c07a6386c56"
+    },
+    {
+      "file": "rank_book/etth1_720_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/etth1_720_s.txt",
+      "sha256": "907fdf66bb9cb1b967c0f09fc5e2ce1d1a4e6b029a51a4c2316bef5d5ea7e06c"
+    },
+    {
+      "file": "rank_book/etth1_96_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/etth1_96_s.txt",
+      "sha256": "c9d723cacd7efbd98860c5d7e83d5bc3d652fdddc8eda14ac9e9e98a8d481292"
+    },
+    {
+      "file": "rank_book/etth2_192_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/etth2_192_s.txt",
+      "sha256": "ecbd9ccfb4ef5b01e1c72484bfed9e660f1499f37e9bbd3de658b46deefcbc9b"
+    },
+    {
+      "file": "rank_book/etth2_336_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/etth2_336_s.txt",
+      "sha256": "0a2a87f818acd44d73cab17fac165194cfd8db866450592673cd7e8c053d7b1d"
+    },
+    {
+      "file": "rank_book/etth2_720_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/etth2_720_s.txt",
+      "sha256": "13f380f7dec9cbcdef240cc84b6e9adb422f80677168e567c41998322ad054e1"
+    },
+    {
+      "file": "rank_book/etth2_96_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/etth2_96_s.txt",
+      "sha256": "68bde554f56160366ecd0c0db2ae33e89d65643d211a154b689e6dcc0cbd94dc"
+    },
+    {
+      "file": "rank_book/ettm1_192_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ettm1_192_s.txt",
+      "sha256": "f555c06c55c8893d198756c4860a6a3baf2c30d1777606e4d49ed8e44c7c1eb7"
+    },
+    {
+      "file": "rank_book/ettm1_336_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ettm1_336_s.txt",
+      "sha256": "e85c8e3478ca793108ebfff89af9f5fb0bbc3539b341ab73c31a7c562139eff0"
+    },
+    {
+      "file": "rank_book/ettm1_720_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ettm1_720_s.txt",
+      "sha256": "f1a4ac716959e61cfe9176a2a179de31cc58599f6403f85c16d085544e028d05"
+    },
+    {
+      "file": "rank_book/ettm1_96_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ettm1_96_s.txt",
+      "sha256": "932cabc6bf699d58f6db310e314d22c52b02b156e914bb081449faae3fc29aa5"
+    },
+    {
+      "file": "rank_book/ettm2_192_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ettm2_192_s.txt",
+      "sha256": "26e207c58e18587850a050d72e88a0543ca8125ac6119353cdf28b57a1aee8a9"
+    },
+    {
+      "file": "rank_book/ettm2_336_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ettm2_336_s.txt",
+      "sha256": "d616f9e10302123779c297731213c252184e49f43644c1a3c6d1921d2f0d3529"
+    },
+    {
+      "file": "rank_book/ettm2_720_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ettm2_720_s.txt",
+      "sha256": "b1a1c8e9c24d689dd5de7709844fa2f3c3d258f22f9b71e2f61c347d39a2dc39"
+    },
+    {
+      "file": "rank_book/ettm2_96_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ettm2_96_s.txt",
+      "sha256": "d9607b293b864a0af8fabed97c735b1d4c6ee4953bc57a0cbe01857979ec33db"
+    },
+    {
+      "file": "rank_book/exchange_192_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/exchange_192_s.txt",
+      "sha256": "92623f35eca04051c87e0122d05df77e7408aec70e844a263ae254d85fe96b42"
+    },
+    {
+      "file": "rank_book/exchange_336_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/exchange_336_s.txt",
+      "sha256": "f6dcd791c77793d47fac9861106f880cc15612fbce5298659e6194459839d065"
+    },
+    {
+      "file": "rank_book/exchange_720_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/exchange_720_s.txt",
+      "sha256": "28882a25cc71121f21432c0110e6e87dc8dac8a6c052f3b1b53afbff94bc2054"
+    },
+    {
+      "file": "rank_book/exchange_96_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/exchange_96_s.txt",
+      "sha256": "c71f8576cb928710cea818a77cde0e359011573d05a0b4ddf894ccfe55a3e6c6"
+    },
+    {
+      "file": "rank_book/ili_24_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ili_24_s.txt",
+      "sha256": "266b89f6e5443e141e9b0c85575c2963b78fddb94dba3935e37fd69abe6f6490"
+    },
+    {
+      "file": "rank_book/ili_36_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ili_36_s.txt",
+      "sha256": "eb844a072a179709b7ea6f1860709a01eb6a14d52206204cb2754540d004dc16"
+    },
+    {
+      "file": "rank_book/ili_48_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ili_48_s.txt",
+      "sha256": "1f1a98c547e1cb835b93b046b006391a3eb5f4e917e49e705cbaf93396c818c1"
+    },
+    {
+      "file": "rank_book/ili_60_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/ili_60_s.txt",
+      "sha256": "9748bf05839a65e4d6ba270a069a033bb9ba5e1ed4fcce7b49c71b0424ce26a4"
+    },
+    {
+      "file": "rank_book/weather_192_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/weather_192_s.txt",
+      "sha256": "633822f8e4e6f9c8ac521947e255e3d8cdf7019c1f161016bdb18815f2612506"
+    },
+    {
+      "file": "rank_book/weather_336_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/weather_336_s.txt",
+      "sha256": "38ba301b891465c3c799649dddab372ff132fdf64ee00533404e77025ebe2877"
+    },
+    {
+      "file": "rank_book/weather_720_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/weather_720_s.txt",
+      "sha256": "b1978bd3268297cc9063e393ad5468663b03e976dc6534bb07f6b303ae01325e"
+    },
+    {
+      "file": "rank_book/weather_96_s.txt",
+      "url": "https://raw.githubusercontent.com/AdityaLab/TimeRecipeResults/d2dc31ecf08afc064c00e06ada76489b8cdc74db/notebooks/rank_book/weather_96_s.txt",
+      "sha256": "0216f1f3198be6d47b4430f0f8d42d2acc380fcb20a5295a012910c6f7d735ab"
+    }
+  ]
+}

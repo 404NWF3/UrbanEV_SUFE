@@ -1,0 +1,38 @@
+{
+  "coverage": [
+    {
+      "split": "val",
+      "series": 95,
+      "days": 31,
+      "candidates": 204600
+    },
+    {
+      "split": "test",
+      "series": 95,
+      "days": 59,
+      "candidates": 389400
+    }
+  ],
+  "winner": "D15",
+  "aggregation": "each reported series independently ranked from raw CSV labels",
+  "locked_replicas": 63,
+  "validation_neural_inputs": 42,
+  "validation_fusion_grid": 44,
+  "gpu": {
+    "seconds": 3309,
+    "hours": 0.9191666666666667,
+    "terminal_jobs": 141,
+    "by_stage": {
+      "fit": 2592,
+      "refit": 409,
+      "test": 308
+    },
+    "by_state": {
+      "CANCELLED by 11046": 666,
+      "COMPLETED": 2614,
+      "FAILED": 29
+    }
+  },
+  "bootstrap_replicates": 5000,
+  "bootstrap_seed": 2408
+}

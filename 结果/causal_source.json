@@ -1,0 +1,11 @@
+{
+  "source": "https://drive.google.com/file/d/1OEpo-XDocd33aK3MbgDt9S5bcqwiAFPQ/view",
+  "member_manifest_sha256": "e3709325cb32dc4fea92623c2f6ee1710f1c975fba6725916c6c7def202cec90",
+  "derived_sha256": "96b63818ea52bf19ce02a59ea21d51bc5940fac03c45558b2eb13b0b89bf0991",
+  "stations": 1362,
+  "raw_rows": 70998336,
+  "invalid_timestamp_or_count": 8450050,
+  "known_zone_hours": 927908,
+  "exact_zone_hours": 918207,
+  "total_zone_hours": 1194600
+}

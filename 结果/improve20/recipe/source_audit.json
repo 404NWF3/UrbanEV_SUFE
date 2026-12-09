@@ -1,0 +1,27 @@
+{
+  "original_commit": "0c8a8db9e2d38b5f68e3a78f199b65f5cdfffeb5",
+  "comparison": "32 identical CPU float32 synthetic windows with the same weights in eval mode. For 22 the original stand-alone model also used irfft length 169.",
+  "torch": "2.10.0",
+  "results": {
+    "17": {
+      "max_abs_diff": 0.0,
+      "parameter_elements": 9267
+    },
+    "18": {
+      "max_abs_diff": 0.0,
+      "parameter_elements": 9267
+    },
+    "19": {
+      "max_abs_diff": 0.0,
+      "parameter_elements": 18534
+    },
+    "20": {
+      "max_abs_diff": 0.0,
+      "parameter_elements": 5811
+    },
+    "22": {
+      "max_abs_diff": 0.0,
+      "parameter_elements": 27461
+    }
+  }
+}

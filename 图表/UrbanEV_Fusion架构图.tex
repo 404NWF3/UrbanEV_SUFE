@@ -1,0 +1,196 @@
+% !TEX program = xelatex
+% Standalone figure, with no data-file or image dependencies.
+% Build: xelatex UrbanEV_Fusion架构图.tex
+% Export: pdftocairo -svg UrbanEV_Fusion架构图.pdf UrbanEV_Fusion架构图.svg
+%
+% Sources relative to this directory:
+%   ../实验/improve20/losses.py        HistoryEncoder, EventHead, D00
+%   ../实验/improve20/trees.py         enriched_features, enriched
+%   ../实验/improve20/compare.py       network, cdf, mix, summarize
+%   ../结果/improve20/selection.json   D00 with gate, GB-Eplus, alpha = 0.5
+%   ../结果/improve20/scores/{val,test}/ and ../数据/{occupancy,inf}.csv
+% Example: region 568, capacity 20, origin 2023-01-16 07:00, target 08:00.
+% Neural logit 0.89202493, tree probability 0.10418708. Validation mid-CDFs
+% 0.99498045 and 0.98083090. Saved fusion 0.98790570, daily rank 38/6600.
+% Neural head input = flattened 7 x 16 tokens and 5 x (raw mean, scale, last).
+% Scale is sqrt(population variance + 1e-5). Gate sentinel on neural scores: -1e20.
+\RequirePackage{fix-cm}
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,calc,plotmarks}
+\IfFontExistsTF{Helvetica Neue}
+  {\setsansfont{Helvetica Neue}}
+  {\setsansfont{TeX Gyre Heros}}
+\IfFontExistsTF{Hiragino Sans GB W3}
+  {\setCJKmainfont[BoldFont={Hiragino Sans GB W6}]{Hiragino Sans GB W3}%
+   \setCJKsansfont[BoldFont={Hiragino Sans GB W6}]{Hiragino Sans GB W3}}
+  {\setCJKmainfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}%
+   \setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}}
+
+\definecolor{Navy}{HTML}{1B365D}
+\definecolor{Slate}{HTML}{3B6E8C}
+\definecolor{Amber}{HTML}{D96B27}
+\definecolor{Cool}{HTML}{F4F6F9}
+\definecolor{Ink}{HTML}{223146}
+\definecolor{Muted}{HTML}{4F6176}
+\definecolor{Rule}{HTML}{D5DEE8}
+\definecolor{PaleBlue}{HTML}{EAF2F7}
+\definecolor{PaleAmber}{HTML}{FDF0E6}
+\colorlet{TreeInk}{Amber!69!Ink}
+\newcommand{\sizeat}[2]{\fontsize{#1}{#2}\selectfont}
+
+\begin{document}
+\sffamily
+\begin{tikzpicture}[
+  x=1mm,y=-1mm,
+  every node/.style={inner sep=0pt,outer sep=0pt,text=Ink},
+  heading/.style={anchor=west,font=\sizeat{12.1}{14}\bfseries,text=Navy},
+  body/.style={anchor=west,font=\sizeat{8.5}{10.2}},
+  emphasis/.style={font=\sizeat{8.3}{9.7}\bfseries,text=Navy},
+  note/.style={font=\sizeat{7.45}{9},text=Muted},
+  axis note/.style={font=\sizeat{6.8}{8},text=Muted},
+  token/.style={draw=Rule,fill=Cool,rounded corners=.6mm,minimum width=6.7mm,
+    minimum height=4.8mm,font=\sizeat{9.7}{11}},
+  flow/.style={-{Stealth[length=1.65mm,width=1.23mm]},line width=.55pt,draw=Muted},
+  signal/.style={draw=Slate!70!white,line width=.56pt,line cap=round,line join=round},
+  tree line/.style={draw=TreeInk,line width=.65pt,line cap=round,line join=round},
+  split/.style={circle,draw=TreeInk,fill=PaleAmber,line width=.55pt,minimum size=1.65mm},
+  leaf/.style={draw=TreeInk,fill=Amber!55!white,line width=.5pt,minimum size=1.45mm}
+]
+  \path[use as bounding box] (0,0) rectangle (200,132);
+  \fill[white] (0,0) rectangle (200,132);
+  \fill[Navy] (0,0) rectangle (200,11.5);
+  \fill[Slate] (0,11.5) rectangle (200,11.78);
+  \node[anchor=west,text=white,font=\sizeat{14.5}{17}\bfseries] at (6.8,5.9)
+    {UrbanEV · 区域充电桩不可用率的首次越线预警};
+  \node[anchor=east,text=white!84!Slate,font=\sizeat{9}{11}\bfseries] at (193.2,6.1)
+    {Fusion\enspace/\enspace D15};
+
+  \node[body,text=Navy,font=\sizeat{9.4}{11}] at (6.8,17.8)
+    {哪些区域的充电桩不可用率会在下一小时从低于 80\% 升至 80\% 及以上？};
+  \node[note,anchor=east] at (193.2,17.8) {图中样例\enspace 区域 568 · 2023 年 1 月 16 日};
+  \draw[Rule,line width=.45pt] (99.9,24.0)--(99.9,107.5);
+
+  % Left branch: all 168 readings enter the model; the drawing zooms in on the last 48.
+  \node[heading] at (6.8,26.3) {Base-High · 门控高位神经网络};
+  \node[body] at (6.8,33.0) {下一整点处于高位即为正例，包括新发与持续高位。};
+  \node[emphasis,anchor=west] at (6.8,40.6) {本区 168 小时历史};
+  \node[note,anchor=east] at (92,40.6) {图示末 48 小时，蓝框为最后一个日块};
+
+  \draw[draw=Slate,fill=PaleBlue,rounded corners=.65mm,line width=.5pt]
+    (53.3,44.6) rectangle (92.4,60.4);
+  \draw[Rule,line width=.4pt] (15,59.8)--(92.4,59.8);
+  \draw[Muted!62!white,densely dashed,line width=.42pt] (15,49.16)--(92.4,49.16);
+  \node[axis note,anchor=east] at (13.4,49.16) {80\%};
+  \node[axis note,anchor=east] at (13.4,59.8) {0};
+  \begin{scope}[shift={(15,59.8)},x=1.63mm,y=.133mm]
+    \draw[signal] plot[mark=*,mark size=.23mm] coordinates {
+      (0,100)(1,65)(2,60)(3,60)(4,60)(5,50)(6,50)(7,100)(8,50)(9,45)(10,50)(11,45)
+      (12,45)(13,45)(14,45)(15,45)(16,45)(17,45)(18,45)(19,45)(20,45)(21,45)(22,45)(23,45)(24,45)};
+    \draw[signal,draw=Slate,line width=.70pt] plot[mark=*,mark size=.30mm] coordinates {
+      (24,45)(25,50)(26,100)(27,50)(28,50)(29,50)(30,100)(31,50)(32,50)(33,50)(34,45)(35,45)
+      (36,45)(37,100)(38,100)(39,45)(40,45)(41,45)(42,45)(43,100)(44,45)(45,45)(46,45)(47,45)};
+    \filldraw[fill=Slate,draw=white,line width=.37pt] (47,45) circle[radius=.69mm];
+  \end{scope}
+  \foreach \xx in {15,52.49,91.61}{
+    \draw[Rule,line width=.4pt] (\xx,60.55)--++(0,.8);
+  }
+  \node[axis note,anchor=west] at (14.1,63.3) {47 小时前};
+  \node[axis note] at (52.49,63.3) {24 小时前};
+  \node[axis note,anchor=east,text=Slate] at (92.2,63.3) {当前 07:00};
+
+  \node[emphasis] at (22.4,70.2) {7 个 24 小时片段};
+  \node[emphasis] at (55.6,70.2) {Transformer};
+  \node[emphasis] at (84.4,70.2) {片段表征};
+  \foreach \xx/\i in {10.5/1,19.3/2}{
+    \node[token] at (\xx,76.9) {$e_{\i}$};
+  }
+  \node[note] at (27.3,76.8) {$\cdots$};
+  \node[token,draw=Slate,fill=PaleBlue] at (35.3,76.9) {$e_7$};
+  \draw[flow,draw=Slate] (41.3,76.9)--(70.2,76.9);
+  \node[note] at (55.6,80.8) {1 层，2 个注意力头};
+  \node[text=Slate,font=\sizeat{15}{17}] at (84.4,76.8) {$7\times16$};
+  \node[note] at (84.4,80.8) {展平为 112 维};
+
+  \node[body] at (6.8,86.9) {窗口标准化后分块，每块投影到 16 维并加位置编码。};
+  \node[body] at (6.8,92.7) {拼接窗口均值、标准差与末值（各乘 5），经 $115\to24\to1$ 分类头。};
+  \node[body] at (6.8,98.5)
+    {{\bfseries\color{Navy}前态门控}\enspace 当前低于 80\% 保留三种子平均 logit，已达 80\% 置底。};
+  \node[note,anchor=west] at (6.8,105.3) {本例门控后得分};
+  \node[text=Slate,font=\sizeat{11.3}{13}] at (36.5,105.3) {$0.8920$};
+  \draw[flow,draw=Slate] (46,105.3)--(55.3,105.3);
+  \node[text=Slate,font=\sizeat{11.9}{14},anchor=west] at (58.1,105.3) {$u=99.50\%$};
+
+  % Right branch: observed rate and 0-to-1 transition at six previous target hours.
+  \node[heading] at (106.1,26.3) {GB-Eplus · 增强特征新发 LightGBM};
+  \node[body] at (106.1,33.0) {直接学习首次越线，只有从正常进入高位的样本为正例。};
+  \node[emphasis,anchor=west] at (106.1,40.6) {前六天目标同刻的历史};
+  \node[note,anchor=east] at (193.2,40.6) {每天 08:00 取一对特征};
+  \draw[draw=Amber,fill=PaleAmber,rounded corners=.65mm,line width=.50pt]
+    (169.6,44.0) rectangle (180.3,61.4);
+  \node[note,anchor=west] at (106.1,52.4) {不可用率};
+  \node[note,anchor=west] at (106.1,59.0) {新发标记};
+  \foreach \xx/\day/\pct/\event in {
+    128/10/100/1,139.7/11/45/0,151.4/12/60/0,
+    163.1/13/100/1,174.8/14/100/1,186.5/15/45/0}{
+    \node[axis note] at (\xx,46.0) {1/\day};
+    \node[font=\sizeat{8.0}{9.3}] at (\xx,52.4) {\pct\%};
+    \ifnum\event=1\relax
+      \node[font=\sizeat{8.2}{9.5}\bfseries,text=TreeInk] at (\xx,59.0) {1};
+    \else
+      \node[note] at (\xx,59.0) {0};
+    \fi
+  }
+  \draw[Rule,line width=.4pt] (106.1,62.0)--(193.2,62.0);
+  \node[axis note,anchor=west] at (106.1,65.0) {1 表示该天 08:00 刚越线，0 表示该时刻没有新发。};
+
+  \node[emphasis,anchor=west] at (106.1,70.4) {50 维表格输入};
+  \foreach \xx/\dimcount/\feature in {115.5/30/基础统计,137.8/3/区域与日历,160.1/5/历史新发}{
+    \node[token,minimum width=8.6mm] at (\xx,76.4) {$\dimcount$};
+    \node[note] at (\xx,81.6) {\feature};
+  }
+  \node[token,minimum width=8.6mm,draw=Amber,fill=PaleAmber] at (182.4,76.4) {$12$};
+  \node[note] at (182.4,81.6) {六日同刻};
+  \foreach \xx in {126.65,148.95,171.25}
+    \node[note] at (\xx,76.4) {$+$};
+  \draw[Rule,line width=.46pt] (115.5,84)--(115.5,84.9)--(182.4,84.9)--(182.4,84);
+  \foreach \xx in {137.8,160.1} \draw[Rule,line width=.46pt] (\xx,84)--(\xx,84.9);
+  \draw[flow,draw=TreeInk] (148.9,84.9)--(148.9,87.8);
+
+  % Two representative trees of the ensemble, with circles for splits and squares for leaves.
+  \foreach \offset/\flip in {114.6/1,131.6/-1}{
+    \begin{scope}[shift={(\offset,87.4)},xscale=\flip]
+      \draw[tree line] (0,0)--(-3.4,3.6)--(-5.4,7.4) (-3.4,3.6)--(-1.5,7.4) (0,0)--(4,5.2);
+      \node[split] at (0,0) {}; \node[split] at (-3.4,3.6) {};
+      \foreach \x/\y in {-5.4/7.4,-1.5/7.4,4/5.2} {\node[leaf] at (\x,\y) {};}
+    \end{scope}
+  }
+  \node[note] at (123.1,91.9) {$+$};
+  \node[note] at (141.1,91.9) {$\cdots$};
+  \node[emphasis,anchor=west] at (147.5,89.6) {160 棵梯度提升树};
+  \node[note,anchor=west] at (147.5,95.0) {每棵树至多 31 个叶节点};
+  \node[note,anchor=west] at (106.1,105.3) {本例新发概率};
+  \node[text=TreeInk,font=\sizeat{11.3}{13}] at (135.9,105.3) {$0.1042$};
+  \draw[flow,draw=TreeInk] (145.1,105.3)--(154.4,105.3);
+  \node[text=TreeInk,font=\sizeat{11.9}{14},anchor=west] at (157.2,105.3) {$v=98.08\%$};
+
+  % Only percentile ranks meet at fusion. Calibration is per branch on the fixed validation set.
+  \draw[Slate,line width=.55pt] (69.4,108.6) -- (69.4,111.2) -- (99.9,111.2);
+  \draw[TreeInk,line width=.55pt] (168.7,108.6) -- (168.7,111.2) -- (99.9,111.2);
+  \fill[Navy] (99.9,111.2) circle[radius=.53mm];
+  \draw[flow,draw=Navy] (99.9,111.2)--(99.9,114.3);
+  \fill[PaleBlue] (6.8,114.6) rectangle (193.2,129.1);
+  \draw[Rule,line width=.45pt] (99.9,116.7)--(99.9,127.0);
+  \node[emphasis,anchor=west,font=\sizeat{9.5}{11}\bfseries] at (9.2,119.0) {等权秩融合};
+  \node[anchor=west,text=Navy,font=\sizeat{12}{14}] at (31.0,119.0)
+    {$s=\tfrac12u+\tfrac12v=0.9879$};
+  \node[note,anchor=west] at (9.2,125.2) {各路百分位以 12 月验证集为参照，等权也由该验证集选定。};
+  \node[emphasis,anchor=west,font=\sizeat{9.5}{11}\bfseries] at (103.0,119.0)
+    {当日第 38 名，进入前 66 条预警};
+  \node[note,anchor=west] at (103.0,125.2)
+    {离线日内共 6,600 个候选。本例由 07:00 的 45\% 升至 08:00 的 100\%。};
+\end{tikzpicture}
+\end{document}
+

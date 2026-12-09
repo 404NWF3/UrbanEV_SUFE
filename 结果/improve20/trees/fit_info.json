@@ -1,0 +1,123 @@
+{
+  "lightgbm": "4.6.0",
+  "slurm_id": null,
+  "training_n": 554400,
+  "training_positive_high": 9204,
+  "training_positive_onset": 3348,
+  "features": [
+    "current",
+    "lag1",
+    "lag2",
+    "lag3",
+    "lag6",
+    "lag12",
+    "day",
+    "two_days",
+    "week",
+    "diff1",
+    "diff3",
+    "mean3",
+    "std3",
+    "max3",
+    "mean24",
+    "std24",
+    "max24",
+    "mean168",
+    "std168",
+    "max168",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "weekend",
+    "log_capacity",
+    "log_stations",
+    "city_mean",
+    "city_change",
+    "city_daymean"
+  ],
+  "params": {
+    "boosting_type": "gbdt",
+    "class_weight": null,
+    "colsample_bytree": 1.0,
+    "importance_type": "split",
+    "learning_rate": 0.07,
+    "max_depth": -1,
+    "min_child_samples": 60,
+    "min_child_weight": 0.001,
+    "min_split_gain": 0.0,
+    "n_estimators": 160,
+    "n_jobs": 3,
+    "num_leaves": 31,
+    "objective": null,
+    "random_state": 17,
+    "reg_alpha": 0.0,
+    "reg_lambda": 1.0,
+    "subsample": 1.0,
+    "subsample_for_bin": 200000,
+    "subsample_freq": 0,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true
+  },
+  "teacher_folds": [
+    {
+      "train_last": "2022-09-28 23:00:00",
+      "first_target": "2022-09-29 00:00:00",
+      "last_target": "2022-10-19 23:00:00",
+      "train_n": 138600,
+      "target_n": 138600
+    },
+    {
+      "train_last": "2022-10-19 23:00:00",
+      "first_target": "2022-10-20 00:00:00",
+      "last_target": "2022-11-09 23:00:00",
+      "train_n": 277200,
+      "target_n": 138600
+    },
+    {
+      "train_last": "2022-11-09 23:00:00",
+      "first_target": "2022-11-10 00:00:00",
+      "last_target": "2022-11-30 23:00:00",
+      "train_n": 415800,
+      "target_n": 138600
+    }
+  ],
+  "oof_n": 415800,
+  "oof_sha256": "1ce1d7621260a67915eb707179d69415547e07456befc8c6c0dbde60fff27eca",
+  "models_sha256": {
+    "high": "3907781d5a031d24d1e6e81f36dc252a576d5fc6b12704457b51415d0fc0407b",
+    "onset": "f8d23a40f824dc5e9d8a8a132bdb864d6f3b740376c09efbd50d3bd989703b07"
+  },
+  "val_sha256": "875bb85be7675f507b81a46702e741410f5b23a5f38aae4ad45c2fa92d50f8fc",
+  "validation": {
+    "high": {
+      "alerts": 2046,
+      "tp": 1949,
+      "fp": 97,
+      "hits": 10,
+      "onsets": 1060,
+      "precision": 0.9525904203323559,
+      "recall": 0.4863988020963314,
+      "onset_recall": 0.009433962264150943,
+      "ap": 0.8298529623692685,
+      "onset_ap": 0.21495447588583597,
+      "fp_zone_day": 0.011378299120234605
+    },
+    "onset": {
+      "alerts": 2046,
+      "tp": 441,
+      "fp": 1605,
+      "hits": 424,
+      "onsets": 1060,
+      "precision": 0.2155425219941349,
+      "recall": 0.11005739955078613,
+      "onset_recall": 0.4,
+      "ap": 0.08427406357332023,
+      "onset_ap": 0.20991710905837196,
+      "fp_zone_day": 0.18826979472140762
+    }
+  },
+  "platform": "Darwin",
+  "machine": "arm64"
+}

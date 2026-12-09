@@ -1,0 +1,47 @@
+{
+  "17": {
+    "norm": 0,
+    "sd": 0,
+    "fusion": "feature",
+    "embed": "patch",
+    "ff": "rnn",
+    "position": 2,
+    "predicted_rank": 7.0760087418738635
+  },
+  "18": {
+    "norm": 1,
+    "sd": 0,
+    "fusion": "feature",
+    "embed": "patch",
+    "ff": "rnn",
+    "position": 12,
+    "predicted_rank": 12.422373041293538
+  },
+  "19": {
+    "norm": 0,
+    "sd": 1,
+    "fusion": "feature",
+    "embed": "patch",
+    "ff": "rnn",
+    "position": 7,
+    "predicted_rank": 10.993172730650983
+  },
+  "20": {
+    "norm": 0,
+    "sd": 0,
+    "fusion": "feature",
+    "embed": "patch",
+    "ff": "trans",
+    "position": 3,
+    "predicted_rank": 8.473539812288847
+  },
+  "22": {
+    "norm": 0,
+    "sd": 0,
+    "fusion": "feature",
+    "embed": "freq",
+    "ff": "rnn",
+    "position": 1,
+    "predicted_rank": 6.455935729014562
+  }
+}

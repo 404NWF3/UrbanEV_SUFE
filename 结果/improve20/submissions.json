@@ -1,0 +1,72 @@
+[
+  {
+    "id": "397798",
+    "stage": "fit",
+    "indices": "0-38",
+    "elements": 39,
+    "minutes": 12
+  },
+  {
+    "id": "397808",
+    "stage": "fit",
+    "indices": "39-44",
+    "elements": 6,
+    "minutes": 12
+  },
+  {
+    "id": "397828",
+    "stage": "fit",
+    "indices": "51-62",
+    "elements": 12,
+    "minutes": 14
+  },
+  {
+    "id": "397829",
+    "stage": "fit",
+    "indices": "66-68",
+    "elements": 3,
+    "minutes": 14
+  },
+  {
+    "id": "397833",
+    "stage": "fit",
+    "indices": "21-23",
+    "elements": 3,
+    "minutes": 12
+  },
+  {
+    "id": "397836",
+    "stage": "fit",
+    "indices": "48-50",
+    "elements": 3,
+    "minutes": 12
+  },
+  {
+    "id": "397868",
+    "stage": "refit",
+    "indices": "12-14,21-23",
+    "elements": 6,
+    "minutes": 20
+  },
+  {
+    "id": "397872",
+    "stage": "fit",
+    "indices": "66-68",
+    "elements": 3,
+    "minutes": 14
+  },
+  {
+    "id": "397877",
+    "stage": "fit",
+    "indices": "66-68",
+    "elements": 3,
+    "minutes": 10
+  },
+  {
+    "id": "397880",
+    "stage": "test",
+    "indices": "0-44,48-62,66-68",
+    "elements": 63,
+    "minutes": 3
+  }
+]

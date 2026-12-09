@@ -1,0 +1,98 @@
+{
+  "ranking": [
+    {
+      "direction": 4,
+      "hits": 444,
+      "onset_ap": 0.22789252840210406,
+      "precision": 0.21700879765395895
+    },
+    {
+      "direction": 7,
+      "hits": 413,
+      "onset_ap": 0.23277579429626427,
+      "precision": 0.23313782991202345
+    },
+    {
+      "direction": 13,
+      "hits": 402,
+      "onset_ap": 0.23796608165984412,
+      "precision": 0.29472140762463345
+    },
+    {
+      "direction": 16,
+      "hits": 394,
+      "onset_ap": 0.21304459020063882,
+      "precision": 0.2595307917888563
+    },
+    {
+      "direction": 6,
+      "hits": 393,
+      "onset_ap": 0.21240590096402517,
+      "precision": 0.28005865102639294
+    },
+    {
+      "direction": 10,
+      "hits": 390,
+      "onset_ap": 0.21365175205364131,
+      "precision": 0.2961876832844575
+    },
+    {
+      "direction": 9,
+      "hits": 389,
+      "onset_ap": 0.21535911429949803,
+      "precision": 0.28934506353861195
+    },
+    {
+      "direction": 8,
+      "hits": 389,
+      "onset_ap": 0.2112558337554009,
+      "precision": 0.3088954056695992
+    },
+    {
+      "direction": 5,
+      "hits": 388,
+      "onset_ap": 0.2101198798381488,
+      "precision": 0.28005865102639294
+    },
+    {
+      "direction": 1,
+      "hits": 387,
+      "onset_ap": 0.20389740764890568,
+      "precision": 0.2727272727272727
+    },
+    {
+      "direction": 14,
+      "hits": 386,
+      "onset_ap": 0.21136425498787612,
+      "precision": 0.28396871945259045
+    },
+    {
+      "direction": 11,
+      "hits": 385,
+      "onset_ap": 0.20970901918608104,
+      "precision": 0.2981427174975562
+    },
+    {
+      "direction": 2,
+      "hits": 365,
+      "onset_ap": 0.20867273664740674,
+      "precision": 0.32209188660801563
+    },
+    {
+      "direction": 12,
+      "hits": 365,
+      "onset_ap": 0.20450379455671544,
+      "precision": 0.26099706744868034
+    },
+    {
+      "direction": 3,
+      "hits": 344,
+      "onset_ap": 0.1829274479260492,
+      "precision": 0.3128054740957967
+    }
+  ],
+  "directions": [
+    4,
+    7
+  ]
+}
