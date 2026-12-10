@@ -1,0 +1,4 @@
+.venv/
+_work_tuning/
+__pycache__/
+*.pyc
