@@ -1,0 +1,42 @@
+[
+  {
+    "split": "val",
+    "model": "ltp_ao",
+    "hits": 468,
+    "onsets": 1060,
+    "onset_recall": 0.44150943396226416,
+    "onset_ap": 0.26045389445504225,
+    "precision": 0.2287390029325513,
+    "fp": 1578
+  },
+  {
+    "split": "val",
+    "model": "ltp_ao+4dirs",
+    "hits": 472,
+    "onsets": 1060,
+    "onset_recall": 0.44528301886792454,
+    "onset_ap": 0.2818818608023829,
+    "precision": 0.23069403714565004,
+    "fp": 1574
+  },
+  {
+    "split": "test",
+    "model": "ltp_ao",
+    "hits": 604,
+    "onsets": 993,
+    "onset_recall": 0.608257804632427,
+    "onset_ap": 0.32691072549523625,
+    "precision": 0.15511042629686697,
+    "fp": 3290
+  },
+  {
+    "split": "test",
+    "model": "ltp_ao+4dirs",
+    "hits": 621,
+    "onsets": 993,
+    "onset_recall": 0.6253776435045317,
+    "onset_ap": 0.34367451252304804,
+    "precision": 0.15947611710323575,
+    "fp": 3273
+  }
+]
