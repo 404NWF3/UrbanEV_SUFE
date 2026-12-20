@@ -1,6 +1,4 @@
-"""Add one architecture branch at a time to the shared onset model (direction 01)."""
-import math
-
+"""D07 temporal convolution and feature helpers used by neural_head."""
 import numpy as np
 import pandas as pd
 import torch
@@ -57,58 +55,6 @@ class GatedHistory(nn.Module):
         return last[0]
 
 
-class DailyAnalogues(nn.Module):
-    """Retrieve same-clock episodes by similarity to the latest observed trajectory."""
-    output_width = 16
-
-    def __init__(self):
-        super().__init__()
-        # Past targets t-24, ..., t-144 each have six preceding hours in x.
-        centers = 168 - 24 * torch.arange(1, 7)
-        self.register_buffer("centers", centers)
-        self.register_buffer("prefix", centers[:, None] - torch.arange(6, 0, -1))
-        self.project = nn.Sequential(nn.Linear(12, self.output_width), nn.GELU())
-
-    def forward(self, x, ctx):
-        latest = x[:, -6:]
-        analog_prefixes = x[:, self.prefix]
-        distance = (analog_prefixes - latest[:, None, :]).square().mean(-1)
-        # Fixed similarity bandwidth of 0.10 occupancy units.
-        weights = (-distance / (2 * .10**2)).softmax(dim=1)
-        analog_values = x[:, self.centers]
-        analog_prev = analog_prefixes[:, :, -1]
-        analog_rise = analog_values - analog_prev
-        past_onsets = ((analog_values >= .8) & (analog_prev < .8)).to(x.dtype)
-        features = torch.stack((
-            (weights * analog_values).sum(1), (weights * analog_rise).sum(1),
-            (weights * past_onsets).sum(1), analog_values.mean(1),
-            x[:, 0], weights.max(1).values,
-        ), dim=1)
-        return self.project(torch.cat((latest, features), dim=1))
-
-
-class SeasonalResidual(nn.Module):
-    """Project history onto fixed daily and weekly harmonics and encode the recent residual."""
-    output_width = 16
-
-    def __init__(self):
-        super().__init__()
-        times = torch.arange(-168, 0, dtype=torch.float32)
-        # Fourier bins for week, half-week, and the first four daily harmonics.
-        bins = torch.tensor([1, 2, 7, 14, 21, 28], dtype=torch.float32)
-        phase = (2 * math.pi / 168) * times[:, None] * bins[None, :]
-        self.register_buffer("basis", torch.cat((phase.cos(), phase.sin()), dim=1))
-        self.project = nn.Sequential(nn.Linear(12 + 12 + 1, self.output_width), nn.GELU())
-
-    def forward(self, x, ctx):
-        level = x.mean(1, keepdim=True)
-        coeff = ((x - level) @ self.basis) * (2. / 168)
-        recent_fit = level + coeff @ self.basis[-12:].T
-        # t=0 is the forecast origin in this basis, where all cosine terms are 1.
-        seasonal_next = level + coeff[:, :6].sum(1, keepdim=True)
-        return self.project(torch.cat((coeff, x[:, -12:] - recent_fit, seasonal_next), dim=1))
-
-
 def neighbor_series(panel):
     """Capacity-weighted station coordinates; four other zones per target zone."""
     stations = pd.read_csv(DATA / "inf.csv")
@@ -132,47 +78,13 @@ def neighbor_series(panel):
     return np.einsum("tzk,zk->tz", panel.r[:, nearest], weights).astype(np.float32)
 
 
-class SpatialNeighbors(nn.Module):
-    output_width = 16
-
-    def __init__(self, panel):
-        super().__init__()
-        self.register_buffer("series", torch.from_numpy(neighbor_series(panel)), persistent=False)
-        self.register_buffer("lags", torch.arange(24, 0, -1))
-        self.project = nn.Sequential(nn.Linear(48, self.output_width), nn.GELU())
-
-    def forward(self, x, ctx):
-        observed_times = ctx["t"][:, None] - self.lags
-        neighbors = self.series[observed_times, ctx["zone"][:, None]]
-        return self.project(torch.cat((neighbors, neighbors - x[:, -24:]), dim=1))
-
-
-class IdentityEmbedding(nn.Module):
-    output_width = 16
-
-    def __init__(self, panel):
-        super().__init__()
-        self.zone = nn.Embedding(panel.nz, 12)
-        self.clock = nn.Embedding(24, 6)
-        self.weekday = nn.Embedding(7, 4)
-        self.project = nn.Sequential(nn.Linear(12 + 6 + 4 + 3, self.output_width), nn.GELU())
-
-    def forward(self, x, ctx):
-        metadata = torch.stack((ctx["capacity"].log1p() / 5,
-                                x[:, -1], x[:, -1] - x[:, -2]), dim=1)
-        return self.project(torch.cat((self.zone(ctx["zone"]), self.clock(ctx["hour"]),
-                                       self.weekday(ctx["dow"]), metadata), dim=1))
-
-
 class AugmentedOnset(nn.Module):
     def __init__(self, i, panel):
         super().__init__()
         # Same constructor order and random draws as direction 01.
         self.encoder = HistoryEncoder()
         self.event = EventHead()
-        constructors = {7: TemporalConv, 8: GatedHistory, 9: DailyAnalogues,
-                        10: SeasonalResidual, 11: SpatialNeighbors, 12: IdentityEmbedding}
-        self.branch = constructors[i](panel) if i in (11, 12) else constructors[i]()
+        self.branch = TemporalConv()
         self.correction = nn.Linear(self.branch.output_width, 1)
         nn.init.zeros_(self.correction.weight)
         nn.init.zeros_(self.correction.bias)
@@ -183,6 +95,8 @@ class AugmentedOnset(nn.Module):
 
 
 def build(i, panel):
+    if i != 7:
+        raise ValueError(i)
     return AugmentedOnset(i, panel)
 
 

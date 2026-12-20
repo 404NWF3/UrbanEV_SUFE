@@ -10,10 +10,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "数据"
-OUT = ROOT / "结果"
+RESULTS = ROOT / "结果"
+OUT = Path(os.environ.get("URBANEV_BASELINE_OUT", RESULTS / "基准"))
 WORK = Path(os.environ.get("URBANEV_WORK", str(Path(tempfile.gettempdir()) / "urbanev-hourly-1248-v1")))
-FIG = ROOT / "图表"
-for directory in (WORK, OUT, FIG):
+for directory in (WORK, OUT):
     directory.mkdir(parents=True, exist_ok=True)
 COMMIT = "44f2aa0c8d89f192bce00bafb0def74a21b39c68"
 DIGEST = {
