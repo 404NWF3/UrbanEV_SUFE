@@ -2,3 +2,6 @@
 _work_tuning/
 __pycache__/
 *.pyc
+
+结果/neural_head/runs/
+结果/neural_head/*.npy

@@ -1,0 +1,76 @@
+﻿Within-hour AUC (Dec val):
+graph                  k1     k2     k4     k8  r10km   r3km   r5km
+feature                                                            
+diff_own_rate       0.307  0.307  0.279  0.252  0.223  0.302  0.252
+n_delta_1           0.497  0.493  0.489  0.493  0.485  0.494  0.497
+n_delta_3           0.510  0.514  0.515  0.499  0.500  0.517  0.503
+n_high_1            0.527  0.546  0.563  0.568  0.645  0.555  0.557
+n_onset_1           0.506  0.520  0.526  0.533  0.571  0.523  0.522
+n_onset_2           0.512  0.521  0.527  0.527  0.570  0.524  0.525
+n_onset_3           0.509  0.520  0.526  0.531  0.553  0.527  0.525
+n_onset_concurrent  0.515  0.529  0.533  0.531  0.511  0.531  0.513
+n_onset_sum3        0.515  0.536  0.550  0.555  0.616  0.547  0.545
+n_rate_1            0.619  0.673  0.693  0.703  0.711  0.687  0.691
+
+Within-hour AUC (Nov rolling):
+graph                  k1     k2     k4     k8  r10km   r3km   r5km
+feature                                                            
+diff_own_rate       0.304  0.289  0.268  0.256  0.227  0.293  0.247
+n_delta_1           0.512  0.519  0.518  0.516  0.501  0.521  0.509
+n_delta_3           0.510  0.512  0.512  0.515  0.504  0.512  0.512
+n_high_1            0.507  0.514  0.533  0.556  0.614  0.524  0.517
+n_onset_1           0.503  0.508  0.515  0.527  0.561  0.510  0.508
+n_onset_2           0.505  0.514  0.523  0.533  0.562  0.520  0.519
+n_onset_3           0.507  0.513  0.520  0.534  0.575  0.513  0.518
+n_onset_concurrent  0.513  0.529  0.540  0.552  0.528  0.536  0.537
+n_onset_sum3        0.509  0.522  0.538  0.561  0.617  0.528  0.532
+n_rate_1            0.582  0.637  0.632  0.657  0.663  0.631  0.631
+
+Within-hour OLS with own controls + hour FE (Dec val):
+split graph            feature  coef_per_sd  t_cluster  r2_full_partial
+  val    k1          n_onset_1       0.0002     0.4989              NaN
+  val    k1          n_delta_1      -0.0005    -0.8936              NaN
+  val    k1           n_high_1       0.0001     0.3521              NaN
+  val    k1 n_onset_concurrent       0.0016     1.7932              NaN
+  val    k4          n_onset_1       0.0004     0.7685              NaN
+  val    k4          n_delta_1      -0.0008    -1.0616              NaN
+  val    k4           n_high_1      -0.0003    -0.7598              NaN
+  val    k4 n_onset_concurrent       0.0029     1.8993              NaN
+  val  r5km          n_onset_1       0.0003     0.6529              NaN
+  val  r5km          n_delta_1      -0.0006    -0.8587              NaN
+  val  r5km           n_high_1      -0.0003    -0.8325              NaN
+  val  r5km n_onset_concurrent       0.0008     0.9959              NaN
+
+Within-hour OLS with own controls + hour FE (Nov rolling):
+  split graph            feature  coef_per_sd  t_cluster  r2_full_partial
+rolling    k1          n_onset_1      -0.0001    -0.4621              NaN
+rolling    k1          n_delta_1       0.0000     0.1833              NaN
+rolling    k1           n_high_1       0.0001     0.4940              NaN
+rolling    k1 n_onset_concurrent       0.0012     1.7529              NaN
+rolling    k4          n_onset_1      -0.0007    -2.6796              NaN
+rolling    k4          n_delta_1       0.0000     0.0458              NaN
+rolling    k4           n_high_1      -0.0001    -0.3312              NaN
+rolling    k4 n_onset_concurrent       0.0028     2.5398              NaN
+rolling  r5km          n_onset_1      -0.0006    -2.6625              NaN
+rolling  r5km          n_delta_1      -0.0002    -0.9792              NaN
+rolling  r5km           n_high_1      -0.0003    -1.0560              NaN
+rolling  r5km n_onset_concurrent       0.0020     2.5248              NaN
+
+Low own-level (<0.4) subset OLS:
+  split graph      feature      n  coef_per_sd  t_cluster
+rolling    k4    n_onset_1 159804      -0.0003    -1.5782
+rolling    k4 n_onset_sum3 159804       0.0000     0.0633
+rolling    k4    n_delta_1 159804      -0.0001    -0.4012
+rolling    k4     n_high_1 159804       0.0003     1.3066
+rolling  r5km    n_onset_1 159804      -0.0002    -1.5409
+rolling  r5km n_onset_sum3 159804       0.0001     0.4546
+rolling  r5km    n_delta_1 159804      -0.0004    -1.7354
+rolling  r5km     n_high_1 159804      -0.0001    -0.3279
+    val    k4    n_onset_1 162636       0.0005     0.9943
+    val    k4 n_onset_sum3 162636       0.0012     1.7578
+    val    k4    n_delta_1 162636      -0.0008    -1.1343
+    val    k4     n_high_1 162636       0.0001     0.3594
+    val  r5km    n_onset_1 162636       0.0004     0.8225
+    val  r5km n_onset_sum3 162636       0.0010     1.8516
+    val  r5km    n_delta_1 162636      -0.0008    -1.0887
+    val  r5km     n_high_1 162636       0.0002     0.5969

@@ -1,0 +1,7 @@
+split,rank_lo,rank_hi,missed
+rolling,0,66,0
+rolling,66,132,410
+rolling,132,264,469
+rolling,264,528,169
+rolling,528,1320,125
+rolling,1320,402600,163
