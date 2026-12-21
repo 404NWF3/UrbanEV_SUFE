@@ -101,10 +101,12 @@ def neighbor_weight_matrix(panel):
 
 class BatchSource:
     def __init__(self, panel, device, neigh_version="v1", prior_version="v1", use_tab=False,
-                 use_sys=False):
+                 use_sys=False, use_ext=False):
         self.panel, self.device, self.neigh_version = panel, device, neigh_version
         self.prior_version = prior_version
         self.use_sys = use_sys
+        self.ext = None
+        self.ext_dim = 0
         self.tab = None
         self.tab_start = WINDOW * panel.nz
         self.tab_dim = 0
@@ -191,6 +193,23 @@ class BatchSource:
         else:
             self.prior = torch.as_tensor(prior_features(panel).reshape(len(panel.time), panel.nz, 5), device=device)
             self.prior_dim = 5
+        if use_ext:
+            cache = OUT / "runs" / "neural_ext_features.npy"
+            if cache.exists():
+                full = np.load(cache)
+            else:
+                from tree_exp.features_ext import ExtFeatures
+                ext = ExtFeatures(panel)
+                start = WINDOW * panel.nz
+                ids = np.arange(start, len(panel.time) * panel.nz, dtype=np.int64)
+                arr, _ = ext.build(ids, {"neural_ext"})
+                arr = ((arr - arr.mean(0)) / (arr.std(0) + 1e-6)).astype(np.float32)
+                full = np.zeros((len(panel.time) * panel.nz, arr.shape[1]), dtype=np.float32)
+                full[ids] = arr
+                np.save(cache, full)
+            self.ext = torch.as_tensor(full.reshape(len(panel.time), panel.nz, -1), device=device)
+            self.ext_dim = full.shape[1]
+            self.prior_dim += self.ext_dim
         self.log_cap = torch.as_tensor(np.log1p(panel.capacity), device=device, dtype=torch.float32) / 5.0
 
     def batch(self, ids):
@@ -227,6 +246,8 @@ class BatchSource:
             ctx = torch.stack((prev_r, delta1, self.log_cap[z_t],
                                time_f[:, 0], time_f[:, 1], time_f[:, 2], time_f[:, 3], time_f[:, 4]), dim=1)
             prior_f = torch.cat((prior_f, ctx), dim=1)
+        if self.ext is not None:
+            prior_f = torch.cat((prior_f, self.ext[t_t, z_t]), dim=1)
         tab_f = self.tab[ids_t - self.tab_start] if self.tab is not None else None
         high = self.state[t_t, z_t]
         prev = self.state[t_t - 1, z_t]
@@ -267,7 +288,8 @@ def run(args):
     rng = torch.Generator().manual_seed(args.seed + 100)
     device = torch.device(args.device)
     panel = Panel()
-    src = BatchSource(panel, device, args.neigh_version, args.prior_version, args.tab_head, args.sys_head)
+    src = BatchSource(panel, device, args.neigh_version, args.prior_version, args.tab_head, args.sys_head,
+                      args.ext_head)
     if args.variant in PRESETS:
         use_time, use_neigh, use_prior, gate = PRESETS[args.variant]
     else:
@@ -282,7 +304,7 @@ def run(args):
                       use_sys=args.sys_head, sys_dim=16,
                       abrupt_boost=args.abrupt_boost,
                       hard_k=args.hard_k, hard_weight=args.hard_weight,
-                      use_gru=args.gru_head).to(device)
+                      use_gru=args.gru_head, prior_hidden=args.prior_hidden).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.epochs, eta_min=args.eta_min) if args.cosine else None
     if args.split == "rolling":
@@ -430,6 +452,9 @@ if __name__ == "__main__":
     ap.add_argument("--gru-head", action="store_true")
     ap.add_argument("--tab-head", action="store_true")
     ap.add_argument("--sys-head", action="store_true")
+    ap.add_argument("--ext-head", action="store_true")
+    ap.add_argument("--prior-hidden", type=int, default=16)
+
     ap.add_argument("--abrupt-boost", type=float, default=1.0)
     ap.add_argument("--day-batch", action="store_true")
     ap.add_argument("--hard-k", type=int, default=0)

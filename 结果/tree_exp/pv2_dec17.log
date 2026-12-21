@@ -1,0 +1,15 @@
+﻿built (554400, 81) with 81 features in 5.4s
+pv2_t300 dec {'alerts': 2046, 'tp': 515, 'fp': 1531, 'hits': 509, 'onsets': 1060, 'precision': 0.2517, 'recall': 0.1285, 'onset_recall': 0.4802, 'ap': 0.1345, 'onset_ap': 0.3708, 'fp_zone_day': 0.1796}
+           feature         gain
+    zone_hour_risk 78276.413414
+zone_weekhour_risk 62545.083947
+           current 24099.418710
+      v2_d_per_cap 20850.744649
+       city_change 13086.939932
+      city_daymean 11386.809196
+            max168  9142.916541
+     recent_onsets  8429.386189
+         city_mean  7028.970507
+          hour_cos  5534.374642
+           dow_sin  5272.321368
+             max24  4962.956861

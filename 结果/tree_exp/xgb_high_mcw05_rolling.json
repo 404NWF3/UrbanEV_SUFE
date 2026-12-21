@@ -1,0 +1,43 @@
+{
+  "name": "xgb_high_mcw05",
+  "split": "rolling",
+  "groups": [
+    "base",
+    "price",
+    "vol_dur2"
+  ],
+  "n_features": 81,
+  "seed": 17,
+  "trees": 300,
+  "leaves": 63,
+  "lr": 0.05,
+  "min_child_weight": 0.5,
+  "reg_lambda": 1.0,
+  "fit_seconds": 19.421999999991385,
+  "metrics": {
+    "alerts": 1980,
+    "tp": 1704,
+    "fp": 276,
+    "hits": 181,
+    "onsets": 1197,
+    "precision": 0.8606060606060606,
+    "recall": 0.5421571746738785,
+    "onset_recall": 0.15121136173767752,
+    "ap": 0.7834036199145344,
+    "onset_ap": 0.37304822300556856,
+    "fp_zone_day": 0.03345454545454545
+  },
+  "gated": {
+    "alerts": 1980,
+    "tp": 532,
+    "fp": 1448,
+    "hits": 532,
+    "onsets": 1197,
+    "precision": 0.2686868686868687,
+    "recall": 0.16926503340757237,
+    "onset_recall": 0.4444444444444444,
+    "ap": 0.15190232767004727,
+    "onset_ap": 0.37304822300556856,
+    "fp_zone_day": 0.1755151515151515
+  }
+}
