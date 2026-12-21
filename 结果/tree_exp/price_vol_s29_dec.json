@@ -1,0 +1,93 @@
+{
+  "name": "price_vol_s29",
+  "split": "dec",
+  "groups": [
+    "base",
+    "price",
+    "vol_dur"
+  ],
+  "n_features": 66,
+  "n_train": 554400,
+  "n_val": 204600,
+  "trees": 160,
+  "leaves": 31,
+  "lr": 0.07,
+  "seed": 29,
+  "fit_seconds": 15.328000000008615,
+  "total_seconds": 20.48399999999674,
+  "metrics": {
+    "alerts": 2046,
+    "tp": 494,
+    "fp": 1552,
+    "hits": 492,
+    "onsets": 1060,
+    "precision": 0.24144672531769307,
+    "recall": 0.12328425255802346,
+    "onset_recall": 0.4641509433962264,
+    "ap": 0.12807653640783923,
+    "onset_ap": 0.3448466914145339,
+    "fp_zone_day": 0.18205278592375368
+  },
+  "top_features": [
+    {
+      "feature": "zone_hour_risk",
+      "gain": 78857.91922163963
+    },
+    {
+      "feature": "zone_weekhour_risk",
+      "gain": 32134.844046115875
+    },
+    {
+      "feature": "current",
+      "gain": 20315.645008683205
+    },
+    {
+      "feature": "city_change",
+      "gain": 6439.900507211685
+    },
+    {
+      "feature": "city_daymean",
+      "gain": 5956.947937965393
+    },
+    {
+      "feature": "max168",
+      "gain": 5536.102463960648
+    },
+    {
+      "feature": "dur_diff1",
+      "gain": 4553.239553689957
+    },
+    {
+      "feature": "city_mean",
+      "gain": 4442.189450144768
+    },
+    {
+      "feature": "dur_ratio24",
+      "gain": 4311.610389947891
+    },
+    {
+      "feature": "recent_onsets",
+      "gain": 4270.025408983231
+    },
+    {
+      "feature": "dow_sin",
+      "gain": 4163.097134113312
+    },
+    {
+      "feature": "hour_cos",
+      "gain": 3451.179834485054
+    },
+    {
+      "feature": "max24",
+      "gain": 2661.803977251053
+    },
+    {
+      "feature": "since_last_onset",
+      "gain": 2640.3371782302856
+    },
+    {
+      "feature": "vol_ratio24",
+      "gain": 2213.871510028839
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "xgb_dec29",
+  "split": "dec",
+  "groups": [
+    "base",
+    "price",
+    "vol_dur2"
+  ],
+  "n_features": 81,
+  "seed": 29,
+  "trees": 300,
+  "leaves": 63,
+  "lr": 0.05,
+  "min_child_weight": 1.0,
+  "reg_lambda": 1.0,
+  "fit_seconds": 43.01600000000326,
+  "metrics": {
+    "alerts": 2046,
+    "tp": 2011,
+    "fp": 35,
+    "hits": 57,
+    "onsets": 1060,
+    "precision": 0.9828934506353861,
+    "recall": 0.5018717244821562,
+    "onset_recall": 0.05377358490566038,
+    "ap": 0.8712245238703071,
+    "onset_ap": 0.3821541731785908,
+    "fp_zone_day": 0.004105571847507331
+  },
+  "gated": {
+    "alerts": 2046,
+    "tp": 542,
+    "fp": 1504,
+    "hits": 542,
+    "onsets": 1060,
+    "precision": 0.2649071358748778,
+    "recall": 0.1352632892438233,
+    "onset_recall": 0.5113207547169811,
+    "ap": 0.11549765605971571,
+    "onset_ap": 0.3821541731785908,
+    "fp_zone_day": 0.17642228739002933
+  }
+}

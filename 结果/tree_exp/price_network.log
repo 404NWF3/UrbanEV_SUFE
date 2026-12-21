@@ -1,0 +1,15 @@
+﻿built (356400, 76) with 76 features in 6.0s
+price_network rolling {'alerts': 1980, 'tp': 478, 'fp': 1502, 'hits': 458, 'onsets': 1197, 'precision': 0.2414, 'recall': 0.1521, 'onset_recall': 0.3826, 'ap': 0.1387, 'onset_ap': 0.2829, 'fp_zone_day': 0.1821}
+           feature         gain
+    zone_hour_risk 34696.060878
+         zone_risk 18602.158823
+           current 12954.262800
+zone_weekhour_risk 12776.366537
+            max168  8108.650849
+      city_daymean  5033.446545
+         city_mean  4010.498911
+           dow_sin  3577.481500
+  since_last_onset  3210.722899
+     recent_onsets  2414.241622
+               day  2272.495934
+       city_change  2059.712114

@@ -1,0 +1,108 @@
+{
+  "name": "pv2_o_s29",
+  "split": "rolling",
+  "groups": [
+    "base",
+    "price",
+    "vol_dur2"
+  ],
+  "n_features": 81,
+  "n_train": 356400,
+  "n_val": 198000,
+  "params": {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 60,
+    "reg_lambda": 1.0,
+    "reg_alpha": 0.0,
+    "colsample_bytree": 1.0,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "max_depth": -1,
+    "random_state": 29,
+    "n_jobs": 5,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true,
+    "extra_trees": false,
+    "scale_pos_weight": 1.0
+  },
+  "fit_seconds": 28.360000000015134,
+  "total_seconds": 34.437999999994645,
+  "metrics": {
+    "alerts": 1980,
+    "tp": 541,
+    "fp": 1439,
+    "hits": 541,
+    "onsets": 1197,
+    "precision": 0.2732323232323232,
+    "recall": 0.17212853961183583,
+    "onset_recall": 0.4519632414369256,
+    "ap": 0.17553930782480637,
+    "onset_ap": 0.3698405667141467,
+    "fp_zone_day": 0.17442424242424243
+  },
+  "top_features": [
+    {
+      "feature": "zone_hour_risk",
+      "gain": 66111.7060675621
+    },
+    {
+      "feature": "zone_risk",
+      "gain": 23680.649611741304
+    },
+    {
+      "feature": "current",
+      "gain": 16997.6242094934
+    },
+    {
+      "feature": "city_mean",
+      "gain": 10984.04329547286
+    },
+    {
+      "feature": "max168",
+      "gain": 10774.007842123508
+    },
+    {
+      "feature": "v2_d_per_cap",
+      "gain": 10264.316733330488
+    },
+    {
+      "feature": "city_daymean",
+      "gain": 7295.009343445301
+    },
+    {
+      "feature": "since_last_onset",
+      "gain": 5912.493254929781
+    },
+    {
+      "feature": "recent_onsets",
+      "gain": 4703.99423032999
+    },
+    {
+      "feature": "city_change",
+      "gain": 3393.812415421009
+    },
+    {
+      "feature": "hour_cos",
+      "gain": 3165.9257341325283
+    },
+    {
+      "feature": "zone_weekhour_risk",
+      "gain": 2900.2753308713436
+    },
+    {
+      "feature": "v2_v_diff1",
+      "gain": 2763.5603797733784
+    },
+    {
+      "feature": "v2_d_diff1",
+      "gain": 2557.822296410799
+    },
+    {
+      "feature": "dow_sin",
+      "gain": 2509.611317694187
+    }
+  ]
+}

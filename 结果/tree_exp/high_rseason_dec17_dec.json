@@ -1,0 +1,109 @@
+{
+  "name": "high_rseason_dec17",
+  "split": "dec",
+  "groups": [
+    "base",
+    "price",
+    "r_season",
+    "vol_dur2"
+  ],
+  "n_features": 90,
+  "n_train": 554400,
+  "n_val": 204600,
+  "params": {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 60,
+    "reg_lambda": 1.0,
+    "reg_alpha": 0.0,
+    "colsample_bytree": 1.0,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "max_depth": -1,
+    "random_state": 17,
+    "n_jobs": 6,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true,
+    "extra_trees": false,
+    "scale_pos_weight": 1.0
+  },
+  "fit_seconds": 35.15700000000652,
+  "total_seconds": 42.344000000011874,
+  "metrics": {
+    "alerts": 2046,
+    "tp": 1990,
+    "fp": 56,
+    "hits": 60,
+    "onsets": 1060,
+    "precision": 0.9726295210166178,
+    "recall": 0.4966308959321188,
+    "onset_recall": 0.05660377358490566,
+    "ap": 0.8685073136999903,
+    "onset_ap": 0.3813411893142156,
+    "fp_zone_day": 0.00656891495601173
+  },
+  "top_features": [
+    {
+      "feature": "current",
+      "gain": 231988.43792319298
+    },
+    {
+      "feature": "max24",
+      "gain": 146929.38431990147
+    },
+    {
+      "feature": "recent_onsets",
+      "gain": 77892.95052373409
+    },
+    {
+      "feature": "zone_hour_risk",
+      "gain": 65921.6872330904
+    },
+    {
+      "feature": "zone_risk",
+      "gain": 51669.982630610466
+    },
+    {
+      "feature": "std3",
+      "gain": 30773.65062355995
+    },
+    {
+      "feature": "v2_d_per_cap",
+      "gain": 28189.781863451004
+    },
+    {
+      "feature": "zone_weekhour_risk",
+      "gain": 19230.7955776453
+    },
+    {
+      "feature": "max168",
+      "gain": 15565.626583814621
+    },
+    {
+      "feature": "v2_v_diff1",
+      "gain": 13995.624566733837
+    },
+    {
+      "feature": "city_change",
+      "gain": 10671.985691905022
+    },
+    {
+      "feature": "city_daymean",
+      "gain": 9284.986195087433
+    },
+    {
+      "feature": "rs_city_exp_t",
+      "gain": 8889.46262037754
+    },
+    {
+      "feature": "rs_slope_exp",
+      "gain": 8002.337722539902
+    },
+    {
+      "feature": "rs_exp_t",
+      "gain": 5658.732578158379
+    }
+  ]
+}

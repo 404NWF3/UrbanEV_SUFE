@@ -1,0 +1,100 @@
+[
+  {
+    "split": "val",
+    "lam": 0.9,
+    "hits": 265,
+    "precision": 0.9257086999022482,
+    "fp": 152
+  },
+  {
+    "split": "val",
+    "lam": 1.0,
+    "hits": 259,
+    "precision": 0.9325513196480938,
+    "fp": 138
+  },
+  {
+    "split": "val",
+    "lam": 1.1,
+    "hits": 246,
+    "precision": 0.9384164222873901,
+    "fp": 126
+  },
+  {
+    "split": "val",
+    "lam": 1.2,
+    "hits": 239,
+    "precision": 0.9433040078201369,
+    "fp": 116
+  },
+  {
+    "split": "val",
+    "lam": 1.5,
+    "hits": 224,
+    "precision": 0.9535679374389052,
+    "fp": 95
+  },
+  {
+    "split": "val",
+    "lam": 2.0,
+    "hits": 202,
+    "precision": 0.9638318670576735,
+    "fp": 74
+  },
+  {
+    "split": "val",
+    "lam": 3.0,
+    "hits": 181,
+    "precision": 0.9745845552297165,
+    "fp": 52
+  },
+  {
+    "split": "test",
+    "lam": 0.9,
+    "hits": 390,
+    "precision": 0.9106317411402157,
+    "fp": 348
+  },
+  {
+    "split": "test",
+    "lam": 1.0,
+    "hits": 374,
+    "precision": 0.9165382639958911,
+    "fp": 325
+  },
+  {
+    "split": "test",
+    "lam": 1.1,
+    "hits": 362,
+    "precision": 0.9203903441191577,
+    "fp": 310
+  },
+  {
+    "split": "test",
+    "lam": 1.2,
+    "hits": 353,
+    "precision": 0.9239856189008732,
+    "fp": 296
+  },
+  {
+    "split": "test",
+    "lam": 1.5,
+    "hits": 322,
+    "precision": 0.9316897791474062,
+    "fp": 266
+  },
+  {
+    "split": "test",
+    "lam": 2.0,
+    "hits": 292,
+    "precision": 0.9424756034925527,
+    "fp": 224
+  },
+  {
+    "split": "test",
+    "lam": 3.0,
+    "hits": 256,
+    "precision": 0.9504365690806369,
+    "fp": 193
+  }
+]

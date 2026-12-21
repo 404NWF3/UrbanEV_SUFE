@@ -1,0 +1,108 @@
+{
+  "name": "high_t400lr04",
+  "split": "rolling",
+  "groups": [
+    "base",
+    "price",
+    "vol_dur2"
+  ],
+  "n_features": 81,
+  "n_train": 356400,
+  "n_val": 198000,
+  "params": {
+    "n_estimators": 400,
+    "learning_rate": 0.04,
+    "num_leaves": 63,
+    "min_child_samples": 60,
+    "reg_lambda": 1.0,
+    "reg_alpha": 0.0,
+    "colsample_bytree": 1.0,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "max_depth": -1,
+    "random_state": 17,
+    "n_jobs": 3,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true,
+    "extra_trees": false,
+    "scale_pos_weight": 1.0
+  },
+  "fit_seconds": 33.03100000001723,
+  "total_seconds": 38.42200000002049,
+  "metrics": {
+    "alerts": 1980,
+    "tp": 1723,
+    "fp": 257,
+    "hits": 193,
+    "onsets": 1197,
+    "precision": 0.8702020202020202,
+    "recall": 0.5482023544384346,
+    "onset_recall": 0.16123642439431912,
+    "ap": 0.7902725222352897,
+    "onset_ap": 0.38119445723095496,
+    "fp_zone_day": 0.031151515151515152
+  },
+  "top_features": [
+    {
+      "feature": "current",
+      "gain": 197552.79273736477
+    },
+    {
+      "feature": "max24",
+      "gain": 128787.64192044735
+    },
+    {
+      "feature": "recent_onsets",
+      "gain": 89450.14045006037
+    },
+    {
+      "feature": "zone_risk",
+      "gain": 39931.18227672577
+    },
+    {
+      "feature": "zone_hour_risk",
+      "gain": 26900.165704011917
+    },
+    {
+      "feature": "std3",
+      "gain": 20391.93232703209
+    },
+    {
+      "feature": "v2_d_per_cap",
+      "gain": 19796.563227951527
+    },
+    {
+      "feature": "max168",
+      "gain": 13430.920894861221
+    },
+    {
+      "feature": "zone_weekhour_risk",
+      "gain": 12543.524651706219
+    },
+    {
+      "feature": "city_daymean",
+      "gain": 10314.051848769188
+    },
+    {
+      "feature": "v2_d_diff1",
+      "gain": 9688.75095140934
+    },
+    {
+      "feature": "city_mean",
+      "gain": 9082.700020730495
+    },
+    {
+      "feature": "max3",
+      "gain": 6435.767672479153
+    },
+    {
+      "feature": "v2_v_diff1",
+      "gain": 6151.632067799568
+    },
+    {
+      "feature": "city_change",
+      "gain": 5684.433945655823
+    }
+  ]
+}

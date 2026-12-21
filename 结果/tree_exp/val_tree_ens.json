@@ -1,0 +1,10 @@
+[
+  {
+    "split": "val",
+    "model": "pv_tree_ens",
+    "hits": 507.0,
+    "onset_ap": 0.3560316380755533,
+    "precision": 0.25024437927663734,
+    "onset_recall": 0.47830188679245284
+  }
+]
