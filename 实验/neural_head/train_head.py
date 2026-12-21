@@ -101,7 +101,7 @@ def neighbor_weight_matrix(panel):
 
 class BatchSource:
     def __init__(self, panel, device, neigh_version="v1", prior_version="v1", use_tab=False,
-                 use_sys=False, use_ext=False):
+                 use_sys=False, use_ext=False, ext_fit="dec", published_price=False):
         self.panel, self.device, self.neigh_version = panel, device, neigh_version
         self.prior_version = prior_version
         self.use_sys = use_sys
@@ -194,19 +194,17 @@ class BatchSource:
             self.prior = torch.as_tensor(prior_features(panel).reshape(len(panel.time), panel.nz, 5), device=device)
             self.prior_dim = 5
         if use_ext:
-            cache = OUT / "runs" / "neural_ext_features.npy"
-            if cache.exists():
-                full = np.load(cache)
-            else:
-                from tree_exp.features_ext import ExtFeatures
-                ext = ExtFeatures(panel)
-                start = WINDOW * panel.nz
-                ids = np.arange(start, len(panel.time) * panel.nz, dtype=np.int64)
-                arr, _ = ext.build(ids, {"neural_ext"})
-                arr = ((arr - arr.mean(0)) / (arr.std(0) + 1e-6)).astype(np.float32)
-                full = np.zeros((len(panel.time) * panel.nz, arr.shape[1]), dtype=np.float32)
-                full[ids] = arr
-                np.save(cache, full)
+            from tree_exp.features_ext import ExtFeatures
+            start = WINDOW * panel.nz
+            ids = np.arange(start, panel.r.size, dtype=np.int64)
+            arr, _ = ExtFeatures(panel, published_price=published_price).build(ids, {"neural_ext"})
+            # Do not reuse the old, all-period feature cache across folds.
+            stop = {"dec": panel.bounds["train"][1],
+                    "rolling": panel.time.get_loc("2022-11-01 00:00"),
+                    "archive": len(panel.time)}[ext_fit]
+            fit = arr[:stop * panel.nz - start]
+            full = np.zeros((panel.r.size, arr.shape[1]), dtype=np.float32)
+            full[ids] = (arr - fit.mean(0)) / (fit.std(0) + 1e-6)
             self.ext = torch.as_tensor(full.reshape(len(panel.time), panel.nz, -1), device=device)
             self.ext_dim = full.shape[1]
             self.prior_dim += self.ext_dim
@@ -283,13 +281,16 @@ PRESETS = {
 
 
 def run(args):
+    if args.archive_scale and not (args.published_price and args.output_dir):
+        raise ValueError("Archive replay requires --published-price and a separate --output-dir")
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     rng = torch.Generator().manual_seed(args.seed + 100)
     device = torch.device(args.device)
     panel = Panel()
     src = BatchSource(panel, device, args.neigh_version, args.prior_version, args.tab_head, args.sys_head,
-                      args.ext_head)
+                      args.ext_head, ext_fit="archive" if args.archive_scale else args.split,
+                      published_price=args.published_price)
     if args.variant in PRESETS:
         use_time, use_neigh, use_prior, gate = PRESETS[args.variant]
     else:
@@ -317,7 +318,7 @@ def run(args):
     tr_t = torch.as_tensor(tr, device=device)
     prev_va = panel.targets(va)[2]
     best, trace, selected_epoch = None, [], 0
-    out_dir = OUT / "runs"
+    out_dir = args.output_dir or OUT / "runs"
     out_dir.mkdir(parents=True, exist_ok=True)
     suffix = "_nov" if args.split == "rolling" else ""
     if args.name:
@@ -408,7 +409,8 @@ def run(args):
         print(f"{name} ep{epoch} loss={total/len(tr_t):.4f} hits={met['hits']} "
               f"onset_ap={met['onset_ap']:.4f} prec={met['precision']:.4f} "
               f"elapsed={time.monotonic()-t0:.0f}s{stamp}", flush=True)
-    meta = dict(variant=args.variant, seed=args.seed, split=args.split, aux=args.aux, lr=args.lr, wd=args.wd,
+    meta = dict(published_price=args.published_price, ext_fit="archive" if args.archive_scale else args.split,
+                variant=args.variant, seed=args.seed, split=args.split, aux=args.aux, lr=args.lr, wd=args.wd,
                 n_train=len(tr), n_val=len(va),
                 epochs=args.epochs, best_epoch=selected_epoch,
                 selected=dict(zip(("hits", "onset_ap", "precision"), map(float, best))),
@@ -452,6 +454,10 @@ if __name__ == "__main__":
     ap.add_argument("--gru-head", action="store_true")
     ap.add_argument("--tab-head", action="store_true")
     ap.add_argument("--sys-head", action="store_true")
+    ap.add_argument("--published-price", action="store_true")
+    ap.add_argument("--archive-scale", action="store_true",
+                    help="Only for reproducing ADR-024: use all-period external moments")
+    ap.add_argument("--output-dir", type=Path)
     ap.add_argument("--ext-head", action="store_true")
     ap.add_argument("--prior-hidden", type=int, default=16)
 

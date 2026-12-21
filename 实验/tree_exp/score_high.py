@@ -35,7 +35,7 @@ def metrics_row(panel, ids, score):
 
 def main():
     panel = Panel()
-    ext = ExtFeatures(panel)
+    ext = ExtFeatures(panel, published_price=True)
     rows = []
     val_ids = panel.ids("val")
     val_list = [np.load(OUT / f"{name}.npy") for _, name in MODELS]

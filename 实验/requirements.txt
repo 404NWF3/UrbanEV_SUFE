@@ -7,3 +7,4 @@ torch==2.14.1
 matplotlib==3.10.6
 joblib==1.5.2
 threadpoolctl==3.5.0
+xgboost==3.5.0

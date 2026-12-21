@@ -25,7 +25,7 @@ def rank(x):
 
 def main():
     panel = Panel()
-    ext = ExtFeatures(panel)
+    ext = ExtFeatures(panel, published_price=True)
     ids = panel.ids("test")
     X, names = ext.build(ids, GROUPS)
     prev = panel.targets(ids)[2]

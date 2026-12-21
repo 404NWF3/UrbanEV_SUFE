@@ -15,7 +15,7 @@ from tabular import NAMES as BASE30_NAMES
 
 
 class ExtFeatures:
-    def __init__(self, panel):
+    def __init__(self, panel, *, published_price=False):
         self.panel = panel
         extra = DATA / "extra"
         zone_str = panel.zones.astype(str)
@@ -30,6 +30,11 @@ class ExtFeatures:
 
         self.e_price = load_matrix("e_price.csv")
         self.s_price = load_matrix("s_price.csv")
+        if not published_price:
+            # Row j predicts hour j. Use only tariffs observed by hour j-1,
+            # including in price changes, city means and rolling summaries.
+            for rate in (self.e_price, self.s_price):
+                rate[1:] = rate[:-1].copy()
         self.volume = load_matrix("volume.csv")
         self.duration = load_matrix("duration.csv")
         self.volume11 = load_matrix("volume-11kW.csv")

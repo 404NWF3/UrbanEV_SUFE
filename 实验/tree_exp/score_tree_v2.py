@@ -25,7 +25,7 @@ def rank(x):
 
 def main():
     panel = Panel()
-    ext = ExtFeatures(panel)
+    ext = ExtFeatures(panel, published_price=True)
     tr_scores = {}
     val_scores = {}
     rows = []

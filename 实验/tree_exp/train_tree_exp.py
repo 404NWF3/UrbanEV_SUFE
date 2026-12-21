@@ -48,11 +48,14 @@ def main():
     ap.add_argument("--recency_halflife", type=float, default=0.0,
                     help="exponential recency weight half-life in days (0 disables)")
     ap.add_argument("--gating", action="store_true", help="also report val metrics with prev-high gated")
+    ap.add_argument("--output-dir", type=Path, default=ROOT / "结果" / "refit")
+    ap.add_argument("--published-price", action="store_true")
     args = ap.parse_args()
+    args.output_dir.mkdir(parents=True, exist_ok=True)
     groups = set(g.strip() for g in args.groups.split(",") if g.strip())
     panel = Panel()
     t0 = time.monotonic()
-    ext = ExtFeatures(panel)
+    ext = ExtFeatures(panel, published_price=args.published_price)
     if args.split == "rolling":
         nov = panel.time.get_loc("2022-11-01 00:00")
         dec = panel.time.get_loc("2022-12-01 00:00")
@@ -101,8 +104,8 @@ def main():
         clf = lgb.LGBMRanker(**params)
         group_size = 24 * panel.nz
         assert len(ytr) % group_size == 0, "rank training rows must be full days"
-        groups = np.full(len(ytr) // group_size, group_size, dtype=np.int32)
-        clf.fit(Xtr, ytr, group=groups, feature_name=names)
+        query_groups = np.full(len(ytr) // group_size, group_size, dtype=np.int32)
+        clf.fit(Xtr, ytr, group=query_groups, feature_name=names)
     score = clf.booster_.predict(Xva, num_threads=args.threads).astype(np.float32)
     met = evaluate(panel, va_ids, score)
     if args.gating:
@@ -110,15 +113,16 @@ def main():
         gmet = evaluate(panel, va_ids, np.where(prev, -1e20, score))
         print("gated", {k: round(float(gmet[k]), 4) for k in
                         ("hits", "onset_ap", "precision", "onset_recall")}, flush=True)
-    out_prefix = OUT / f"{args.name}_{args.split}"
+    out_prefix = args.output_dir / f"{args.name}_{args.split}"
     np.save(out_prefix.with_suffix(".npy"), score)
     import joblib
     model_path = out_prefix.with_suffix(".joblib")
     joblib.dump(clf, model_path)
+    clf.booster_.save_model(str(out_prefix.with_suffix(".lgb")))
     imp = pd.DataFrame({"feature": names, "gain": clf.booster_.feature_importance("gain")}) \
         .sort_values("gain", ascending=False)
     imp.to_csv(out_prefix.with_suffix(".imp.csv"), index=False)
-    meta = dict(name=args.name, split=args.split, groups=sorted(groups), n_features=len(names),
+    meta = dict(published_price=args.published_price, target=args.target, name=args.name, split=args.split, groups=sorted(groups), n_features=len(names),
                 n_train=len(tr_ids), n_val=len(va_ids), params=params,
                 fit_seconds=time.monotonic() - t1,
                 total_seconds=time.monotonic() - t0, metrics=met,
