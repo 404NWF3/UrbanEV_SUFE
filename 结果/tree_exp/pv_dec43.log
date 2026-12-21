@@ -1,0 +1,15 @@
+﻿built (554400, 66) with 66 features in 5.1s
+price_vol_s43 dec {'alerts': 2046, 'tp': 505, 'fp': 1541, 'hits': 505, 'onsets': 1060, 'precision': 0.2468, 'recall': 0.126, 'onset_recall': 0.4764, 'ap': 0.1258, 'onset_ap': 0.3433, 'fp_zone_day': 0.1808}
+           feature         gain
+    zone_hour_risk 80982.979293
+zone_weekhour_risk 28014.534821
+           current 21518.432496
+            max168  7310.461565
+       city_change  7219.046136
+      city_daymean  5969.860583
+         dur_diff1  4928.433829
+     recent_onsets  4571.593090
+       dur_ratio24  4250.795844
+           dow_sin  4058.674876
+         city_mean  3952.765783
+          hour_cos  2818.245787

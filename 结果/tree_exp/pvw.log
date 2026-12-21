@@ -1,0 +1,15 @@
+﻿built (356400, 74) with 74 features in 4.2s
+pvw rolling {'alerts': 1980, 'tp': 521, 'fp': 1459, 'hits': 515, 'onsets': 1197, 'precision': 0.2631, 'recall': 0.1658, 'onset_recall': 0.4302, 'ap': 0.1643, 'onset_ap': 0.3379, 'fp_zone_day': 0.1768}
+           feature         gain
+    zone_hour_risk 34330.648791
+         zone_risk 17609.503674
+           current 13169.925559
+zone_weekhour_risk 12244.006751
+            max168  8764.278521
+      city_daymean  4202.195392
+          dur_lag1  3397.659935
+         city_mean  2811.975920
+              wa_T  2760.677361
+  since_last_onset  2753.725937
+         dur_diff1  2734.552046
+           dow_sin  2699.549108

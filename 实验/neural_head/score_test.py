@@ -23,6 +23,10 @@ SPECS = {
     "lw02_ao": dict(use_time=True, use_neigh=False, use_prior=True, aux_onset=True, prior_version="v1", use_conv=False),
     "p2_ao": dict(use_time=True, use_neigh=False, use_prior=True, aux_onset=True, prior_version="v2", use_conv=False),
     "conv_ao": dict(use_time=True, use_neigh=False, use_prior=True, aux_onset=True, prior_version="v2", use_conv=True),
+    "lwe_ao": dict(use_time=True, use_neigh=False, use_prior=True, aux_onset=True, prior_version="v1",
+                   use_conv=False, use_ext=True),
+    "lwep2_ao": dict(use_time=True, use_neigh=False, use_prior=True, aux_onset=True, prior_version="v2",
+                     use_conv=False, use_ext=True),
 }
 
 
@@ -45,9 +49,13 @@ def main():
     prev = panel.targets(ids)[2]
     sources = {}
     rows = []
+    want = set(sys.argv[1:])
     for name, spec in SPECS.items():
-        src = sources.setdefault(spec["prior_version"],
-                                 BatchSource(panel, "cpu", "v1", spec["prior_version"], False, False))
+        if want and name not in want:
+            continue
+        src = sources.setdefault((spec["prior_version"], spec.get("use_ext", False)),
+                                 BatchSource(panel, "cpu", "v1", spec["prior_version"], False, False,
+                                             spec.get("use_ext", False)))
         scores = []
         for seed in SEEDS:
             path = RUNS / f"{name}_{seed}.pt"

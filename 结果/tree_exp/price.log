@@ -1,0 +1,15 @@
+﻿built (356400, 58) with 58 features in 5.4s
+price rolling {'alerts': 1980, 'tp': 478, 'fp': 1502, 'hits': 463, 'onsets': 1197, 'precision': 0.2414, 'recall': 0.1521, 'onset_recall': 0.3868, 'ap': 0.1398, 'onset_ap': 0.2873, 'fp_zone_day': 0.1821}
+           feature         gain
+    zone_hour_risk 34541.951793
+         zone_risk 18717.514202
+           current 13777.906335
+zone_weekhour_risk 12809.324855
+            max168  8156.929927
+         city_mean  5054.983570
+      city_daymean  4478.674266
+  since_last_onset  3444.201328
+           dow_sin  2843.899601
+               day  2571.221261
+     recent_onsets  2526.711158
+           dow_cos  2337.655286

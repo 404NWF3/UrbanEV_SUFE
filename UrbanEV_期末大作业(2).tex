@@ -1,0 +1,572 @@
+% !TeX program = xelatex
+\documentclass[UTF8,a4paper,zihao=5]{ctexart}
+\usepackage[a4paper,margin=2.45cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,tabularx}
+\usepackage{xcolor,fancyhdr,flafter,enumitem,float,placeins}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{itemsep=1.5pt,topsep=2pt}
+\usepackage[unicode,colorlinks,linkcolor=teal!70!black,citecolor=teal!70!black,urlcolor=teal!70!black]{hyperref}
+\hypersetup{
+  pdftitle={从连续预测到首次越线预警：城市充电资源高不可用状态的失配诊断与树-序列融合建模},
+  pdfsubject={深圳 UrbanEV 数据上的一小时首次高不可用预警}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small 城市充电资源首次高不可用预警：失配诊断与树-序列融合建模}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\linespread{1.18}
+\emergencystretch=2em
+\ctexset{
+  section={beforeskip=2.4ex plus .6ex minus .2ex,afterskip=1.3ex plus .2ex},
+  subsection={beforeskip=2.0ex plus .5ex minus .2ex,afterskip=0.9ex plus .2ex}
+}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{9pt plus 3pt minus 2pt}
+
+\definecolor{figBlue}{HTML}{3C6E9F}
+\definecolor{figTeal}{HTML}{1F6E64}
+\definecolor{figGold}{HTML}{B85C38}
+\definecolor{figGray}{HTML}{65716D}
+
+\makeatletter
+\renewcommand{\fnum@figure}{\textbf{\figurename~\thefigure}}
+\renewcommand{\fnum@table}{\textbf{\tablename~\thetable}}
+\AddToHook{cmd/@makecaption/before}{\small}
+\makeatother
+\AddToHook{env/table/begin}{\setlength{\abovecaptionskip}{2pt}\setlength{\belowcaptionskip}{5pt}}
+\newcommand{\tabnote}[1]{\par\smallskip\noindent\begin{minipage}{.98\linewidth}\footnotesize 注：#1\end{minipage}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sourcecode}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\paperteam}{} % 在此填写小组成员和学号；多行用 \\ 分隔
+
+\title{\textbf{从连续预测到首次越线预警：}\\[4pt]
+       \large 城市充电资源高不可用状态的失配诊断与树-序列融合建模}
+\author{\paperteam}
+\date{2026 年 12 月}
+\input{图表/paper_tables_v2.tex}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+公共充电桩在 80\% 以上的高占用会延续一段时间，但运营真正要提前知道的是哪些区域即将第一次越过 80\%。本文按每日 66 条名额定义任务：每天从 $24\times275=6{,}600$ 个区域小时中按风险取前 1\%，若某区域前一小时仍在 80\% 以下、这一小时首次达到或超过 80\%，记为一次“首次越线”（下称新发）。在 UrbanEV 小时面板上，逐点回归误差很小、整体排序也不错，名单却常被早已持续高位的区域占据，突然上升的样本反而得分偏低。原因有两层：持续高位占用了固定名额，均方误差目标又在稀有突升处把预测拉向条件均值。数据还显示，越线前 12 小时起，历史充电流量与充电时长已持续高于本区正常均值。本文把历史流量与时长作为因果特征，并在目标小时分时电价已提前公布的前提下使用电价；树端以高位状态训练，推理时把当前高位区域移到名单末尾；神经端共享同一批外部特征；两路分数在 12 月验证集定权后按排名合并。1—2 月测试期的 993 次新发里命中 698 次，召回率 70.29\%，新发平均精度（AP）0.481，远高于随机基准 0.0026；高位精确率 17.93\%，比探索阶段最佳融合（639 次）多 59 次。改为逐小时在线派单后仍命中 649 次（65.36\%，评估集秩归一化口径）。
+
+\medskip\noindent\textbf{关键词}\quad 城市充电设施\quad 稀有事件预警\quad 状态转移建模\quad 时间序列预测\quad 树-序列融合
+\end{abstract}
+
+\section{引言}
+城市公共充电桩的占用情况在不同时段和区域之间差异很大：同一时刻，有的区域空闲、有的区域紧张。对运营方和车主来说，提前知道哪些区域即将进入高占用紧张状态，比预测下一小时具体有多少个桩被占用更有实用价值，因为可以据此提前引导排队、安排巡检或提示用户选择附近站点。实际系统能发出的提醒数量有限，本文沿用每天 66 条（约占全天 6,600 个区域小时的 1\%）这一固定名额设定。本文要回答的问题是：在每日只能发出 66 条预警的条件下，如何仅凭决策时刻可获得的信息（截至当前整点的历史观测，以及事先公布的目标小时分时电价）提前找出下一小时将首次进入高占用紧张状态的区域。
+
+相邻整点的充电桩占用状态变化缓慢，高位状态尤其粘滞：区域一旦升到 80\% 以上，逐时维持高位的条件概率很高（测试期达 84.6\%）；但若按完整事件看，多数高位事件只持续 1 小时，少数长事件贡献了多数高位小时。运营方需要提前识别的是下一小时第一次跨过 80\% 的区域。据此，本文将一天中 275 个区域 $\times$ 24 个整时共 6,600 个区域小时作为候选，按风险排序取前 1\%（66 条）组成名单；若某区域不可用比例（占用桩数除以总桩数）前一小时低于 80\%、这一小时首次达到 80\% 及以上，就记一次“首次越线”（下称新发）。在名额固定、正例稀少的设定下，逐点预测误差小，并不代表名单里能命中更多新发。
+
+数据方面，UrbanEV 等公开基准\cite{urban}主要面向充电需求预测，在每日名额固定、正例只占极小比例时如何评价和提升首次越线检出，还缺少统一口径下的比较。本文使用 UrbanEV 的深圳小时面板：区域占用桩数除以总桩数得到 $[0,1]$ 中的不可用比例 $r$，以 0.8 为界切成高位状态，相邻整点的状态对比给出新发；站点经纬度、充电流量、充电时长、电价、气象和兴趣点可作为外部特征来源（流量与时长只取历史滞后），另有 1,362 个站点的五分钟记录用于检查公开小时面板的缺失填充是否带入未来信息。具体字段名、样例与含义整理在表~\ref{tab:raw_schema} 中。
+
+本文的出发点是先分析常规预测失效的原因。在统一的评测协议下比较回归、分类、树模型、深度时序网络和零样本大模型后可以看到：逐点误差很小、整体排序很好的模型，在固定的每日名额下往往只命中很少的新发。按状态转移拆开检查，可以看到持续高位区域通常被排在名单前列，占去了大部分名额（后文称名额挤占）；而均方误差目标在突升样本上给出偏向常态的条件均值，低估了越线风险（后文称条件均值收缩）。针对这两层原因，本文把越线前的充电流量、充电时长以及事先公布的分时电价作为外部因果特征；树端改以高位状态为训练目标，并在推理时把当前已处于高位的区域移到名单末尾（后文称前态门控）；神经端共享同一批外部特征；最后在 12 月验证集上选定权重，把两路分数按排名融合。
+
+围绕上述问题，本文先在 65,536 行受控抽样与全量训练两套基准上比较多种范式，指出逐点预测精度与首次越线命中之间的失配并把它拆成两处机理，再据此组合出外部因果特征、高位标签门控树与外部特征神经先验的单一路线，测试期 993 次新发中命中 698 次（召回率 70.29\%），高于探索阶段最佳融合的 639 次；最后通过逐小时在线派单、预算与阈值敏感性以及站点级五分钟记录检验稳健性与数据因果，并说明适用边界。数据按目标时刻分成训练（9 月 8 日至 11 月 30 日）、验证（12 月）和测试（1 月至 2 月）三段，所有模型共用每日 66 条预算；第~\ref{sec:diag}~节先用跨范式基准解释常规模型为何失效，第~\ref{sec:improve}~节沿诊断线索引入越线前特征、高位标签与推理期门控，并训练树模型和神经网络，第~\ref{sec:robust}~节报告测试、逐小时派单及预算、阈值与数据填充的敏感性检验。
+
+\section{数据、任务定义与统一评测协议}\label{sec:data}
+
+\subsection{数据核验与首次越线定义}\label{sec:verify}
+深圳 UrbanEV 公开了两张主表：整点占用矩阵 \sourcecode{occupancy.csv} 和站点属性表 \sourcecode{inf.csv}\cite{urban,repo,dryad}，起止为 2022 年 9 月 1 日与 2023 年 2 月 28 日，包含 4,344 个整点。站点共 1,362 个，按交通分析区编号（Traffic Analysis Zone ID，\sourcecode{TAZID}）聚合为 275 个交通区域、17,532 个充电桩，占用矩阵的每一列恰好对应一个区域。公开版本已经补齐缺失，1,194,600 个区域小时里没有空缺；空缺原来如何产生、补齐方式会不会把未来信息带进输入窗，连同本文的纯因果重建，都放到第~\ref{sec:robust}~节交代。
+
+\begin{table}[!htbp]
+\centering
+\caption{UrbanEV 原始公开表的字段、样例与含义（省略号表示其余区域或样本）}\label{tab:raw_schema}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.25cm}>{\raggedright\arraybackslash}p{4.25cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+原始表 & 原始字段（原文） & 样例（原文格式） & 含义与用途\\
+\midrule
+\texttt{occupancy.csv} & \texttt{time, 102, 104, \ldots, 1173} & \texttt{2022-09-01 00:00:00}\newline \texttt{17, 1, 15, 54, \ldots} & 区域 $z$ 在整时 $t$ 的占用（忙碌）桩数 $o_{z,t}$；每列对应一个区域编号\\\addlinespace[2pt]
+\texttt{inf.csv} & \texttt{station\_id, longitude,\newline latitude, charge\_count,\newline TAZID, area, perimeter} & \texttt{1001, 113.784724,}\newline \texttt{22.714121, 20, 559, \ldots} & 站点坐标与桩数；按 \texttt{TAZID} 汇总 \texttt{charge\_count} 得区域总桩数 $C_z$\\\addlinespace[2pt]
+\texttt{volume.csv}\newline \texttt{duration.csv} & \texttt{time, 102, 104, \ldots, 1173} & \texttt{volume: 56.2917, 11.0833, \ldots}\newline \texttt{duration: 8.8333, 1.5833, \ldots} & 区域整时充电量（kWh）与累计充电时长（h）；构造特征时仅用 $t-1$ 及更早滞后\\\addlinespace[2pt]
+\texttt{e\_price.csv}\newline \texttt{s\_price.csv} & \texttt{time, 102, 104, \ldots, 1173} & \texttt{e\_price: 0.924, 0.923, \ldots}\newline \texttt{s\_price: 0.856, 0.760, \ldots} & 目标小时购电与服务价格（元/kWh）；按事先公布的分时价格使用\\\addlinespace[2pt]
+\texttt{weather\_\allowbreak central.csv}\newline \texttt{weather\_\allowbreak airport.csv} & \texttt{time, T, P0, P, U,\newline nRAIN, Td} & \texttt{27.3, 750.6, 756.1,}\newline \texttt{87, 0, 24.9, \ldots} & 气温 $T$、露点 $Td$（℃），气压 $P0/P$（mmHg），相对湿度 $U$（\%），降雨 $nRAIN$（mm）\\\addlinespace[2pt]
+\texttt{poi.csv} & \texttt{primary\_types, longitude,\newline latitude} & \texttt{lifestyle services,}\newline \texttt{114.576628, 22.494887, \ldots} & 静态兴趣点类型与经纬度\\\bottomrule
+\end{tabularx}
+\tabnote{表中字段名和样例都照录 UrbanEV 公开原始表，省略号只是略去其余区域或样本，并非缺失值。全文沿用 $o_{z,t}$、$C_z$，以及派生量 $r_{z,t}=o_{z,t}/C_z$、$S_{z,t}=\mathbf{1}\{r_{z,t}\ge\tau\}$、$E_{z,t+1}=(1-S_{z,t})S_{z,t+1}$，主阈值取 $\tau=0.8$。“因果滞后”指只允许使用决策时刻及之前的信息；电价为例外，按事先公布的目标小时分时价格表取用（假设决策时刻已公布）。}
+\end{table}
+
+字段口径需要先核对。数据集说明将占用矩阵的取值写作百分数，但实测值落在 0 至 373 之间。用所在区域的总桩数 $C_z$ 去除之后，全部观测都落进 $[0,1]$，且有 104 个区域的最大值正好等于 $C_z$。因此本文把它解释为忙碌（不可用）桩数 $o_{z,t}$；区域 $z$ 在整点 $t$ 的不可用比例 $r_{z,t}$、高位状态 $S_{z,t}$ 与下一整点的新发事件 $E_{z,t+1}$ 定义如下：
+\begin{equation}\label{eq:state}
+  r_{z,t} = \frac{o_{z,t}}{C_z},\qquad
+  S_{z,t} = \ind\{r_{z,t} \ge \tau\},\qquad
+  E_{z,t+1} = (1 - S_{z,t})\,S_{z,t+1},
+\end{equation}
+式中 $\ind\{\cdot\}$ 为示性函数，主阈值 $\tau=0.8$ 在建模之前设定。这里“首次越线”指由正常转入高位的 $0\to1$ 转移：同一区域若恢复后再次越线，每次进入高位都分别计为新发。“不可用”仅指整点时桩被车辆占用，属于忙碌口径，不含设备故障。以 20 个桩的区域为例，$\tau=0.8$ 对应可用桩不超过 4 个；取 0.7 会把常规偏忙时段也计入紧张，取 0.9 则缓冲偏窄，因此主设定取 0.8，并在后文检验 $\tau\in\{0.7,0.9\}$。站点尺度的充电行为与电价响应研究\cite{bi2016,bernard2026}为阈值附近的占用判定提供了参照。模型在整点 $t$ 只使用截至 $t$ 的观测（含当前状态 $S_{z,t}$），为每个区域输出下一整点的风险评分。
+
+公开仓库还提供目标小时电价，以及流量（\sourcecode{volume.csv}）、时长（\sourcecode{duration.csv}）两张区域级表。第~\ref{sec:diag}~节仅基于占用率序列的对照不涉及它们，这些表专门留给第~\ref{sec:improve}~节的最终实现。因果口径按字段区分：电价按事先公布的分时价格表取用（本文假设目标小时价格在决策时刻已可获取）；流量和时长一律取 $t-1$ 及更早的滞后值。可见，输入从截至 $t$ 的占用率历史扩展到了越线前的充电负荷；机理与消融在第~\ref{sec:improve}~节展开。
+
+\subsection{严格时间划分与强自相关特征}
+历史输入窗定为 168 小时（7 天），数据最前面的 168 小时留作初始历史。划分依据是\textbf{目标时刻}。训练期为 2022 年 9 月 8 日至 11 月 30 日，验证期为 2022 年 12 月，测试期为 2023 年 1 月至 2 月的 59 天，三段的目标时刻互不重叠。动态特征只取目标时刻前一小时及更早的数据；目标小时电价则假设按事先公布的分时价格表读取，在决策时刻已经可知。目标时刻落在该时期内、过去 168 小时窗完整且标签可算的区域小时才进入评估，以下称可评分区域小时。
+
+\begin{table}[htbp]
+\centering\small
+\caption{各时期可评分样本量与四类状态转移分布}\label{tab:eda}
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{lrrrrrrrr}\toprule
+时期 & 区域小时 & 中位数 & P95 & 阳性率(\%) & 持续正常 & 持续高位 & 新发 & 恢复\\\midrule
+\SplitRows
+\bottomrule\end{tabular}
+\tabnote{表中只统计目标时刻落在该时期内、过去 168 小时历史窗完整且标签可算的区域小时。中位数与 P95（第 95 百分位数）取自目标时刻不可用比例 $r_{z,t+1}$，阳性率是 $S_{z,t+1}=1$ 的占比；后四列依次对应 $0\to0$、$1\to1$、$0\to1$、$1\to0$ 四类转移，每行四列相加即该时期的可评分区域小时数。}
+\end{table}
+
+表~\ref{tab:eda} 列出各时期可评分样本的规模与四类转移；阳性事件本身不多，且构成随时间变化得很明显：训练期和测试期的总体阳性率都是 1.66\%，但其中持续高位（$1\to1$）的份额从 63.6\%（5,856/9,204）升到 84.6\%（5,463/6,456）。图~\ref{fig:eda} 分别给出逐月走势与高位事件持续时长：左图统计高位比例与新发率，右图统计完整高位事件的持续时长分布。另一个特点是空间集中：测试期 993 次新发只落在 38 个区域，前 10 个区域就贡献了 70.4\%，这也是后文使用区域标识和历史统计特征的依据。再看时间维度，连续占用水平与离散高位状态都有很强的记忆（图~\ref{fig:autocorr}）。因为各区域基线差异大，直接混算相关会被均值差异掩盖，所以先将每个区域的序列去均值，再合并所有区域小时计算 $r_{z,t}$ 与 $r_{z,t-k}$ 的皮尔逊相关 $\rho(k)$，下文称之为合并自相关。
+
+图~\ref{fig:autocorr}(a) 上，测试期滞后 1 小时的合并相关系数达到 0.952，训练期为 0.896；滞后 12 小时还有 0.655，此后每逢 24 小时的整数倍便回升一次，滞后 24、48、72、168 小时分别为 0.863、0.809、0.772 和 0.722。1—120 小时区间内测试期的曲线整体压在训练期上方，与测试期持续高位占比上升的分布偏移相互印证。把全期相邻的高位快照合并，可以得到 5,631 段完整事件（图~\ref{fig:eda}(b)），其中 62.5\% 只维持 1 小时，拉长统计的是少数长段，持续 24 小时以上的占 0.6\%，它们在按小时汇总时被反复计入。
+
+阈值两侧的条件概率跳变同样明显。图~\ref{fig:autocorr}(b) 按当前不可用比例分箱统计下一整点处于高位的经验概率；测试期里，当前正常的区域在 $[0,0.4)$、$[0.4,0.6)$、$[0.6,0.7)$、$[0.7,0.8)$ 四个箱的新发概率依次只有 0.07\%、0.42\%、2.06\% 和 7.35\%，最低的箱中仍含 215 次 $r_{z,t}<0.4$ 的骤升新发，仅凭“离阈值近”来筛选会漏掉它们。跨过 0.8 之后，$[0.8,0.9)$ 与 $[0.9,1.0]$ 两个箱的维持高位概率突然升到 72.43\% 和 90.75\%，约为 7.35\% 的 10 倍。高位粘滞如此之强，较准确估计 $r_{z,t+1}$ 或 $P(S_{z,t+1}=1)$ 的模型倾向于把持续高位排在排序名单前列；后文把由此造成的名额占用称为名额挤占。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{图表/episodes.pdf}
+\caption{(a) 高不可用比例与新发率的逐月变化：以当月全部可评分区域小时为分母，9 月自 8 日起算；(b) 完整高不可用事件的持续时长分布：把六个月里各区域相邻的高位快照拼成事件，同一区域连续 $S=1$ 的小时算作一段，与记录起点相接的左删失、与记录终点相接的右删失共 8 段因持续时长无法确认而未计入。}\label{fig:eda}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  % Panel (a): Full ACF curve across lags 1..168
+  \begin{axis}[
+    name=acf1,
+    width=0.51\linewidth, height=4.75cm,
+    title={(a) 不可用比例多滞后阶数自相关曲线（1—168h）},
+    title style={font=\small, yshift=-2pt},
+    xlabel={时间滞后 $k$（小时）},
+    ylabel={合并皮尔逊相关系数 $\rho(k)$},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    xmin=0, xmax=172, ymin=0.38, ymax=1.02,
+    xtick={1,24,48,72,96,120,144,168},
+    ytick={0.4,0.6,0.8,1.0},
+    ymajorgrids=true, grid style={color=black!12, line width=0.4pt},
+    axis line style={color=black!65, line width=0.55pt},
+    tick style={color=black!65, line width=0.5pt},
+    legend style={at={(0.97,0.06)}, anchor=south east, draw=none, fill=white, fill opacity=0.85, text opacity=1, font=\scriptsize, legend columns=2, column sep=4pt}
+  ]
+    % Subtle vertical guides at 24h and 168h
+    \draw[dotted, color=black!30, line width=0.55pt] (axis cs:24,0.38) -- (axis cs:24,1.02);
+    \draw[dotted, color=black!30, line width=0.55pt] (axis cs:168,0.38) -- (axis cs:168,1.02);
+    % Curves from data file
+    \addplot[color=figTeal, line width=1.15pt] table[x=lag, y=test] {图表/acf_curve.dat};
+    \addlegendentry{测试期}
+    \addplot[color=figGold, dashed, line width=1.05pt] table[x=lag, y=train] {图表/acf_curve.dat};
+    \addlegendentry{训练期}
+    % Highlight key test lags
+    \addplot[only marks, mark=*, mark size=1.8pt, color=figTeal] coordinates {(1,0.9522) (24,0.8625) (168,0.7216)};
+    \node[anchor=west, font=\scriptsize, color=figTeal] at (axis cs:5,0.972) {0.952 (1h)};
+    \node[anchor=west, font=\scriptsize, color=figTeal] at (axis cs:29,0.888) {0.863 (24h)};
+    \node[anchor=south east, font=\scriptsize, color=figTeal] at (axis cs:166,0.748) {0.722};
+  \end{axis}
+
+  % Panel (b): Conditional probability cliff P(S_{t+1}=1 | r_t)
+  \begin{axis}[
+    at={(acf1.east)}, anchor=west, xshift=1.15cm,
+    width=0.44\linewidth, height=4.75cm,
+    ybar=2pt, bar width=6.2pt,
+    title={(b) 阈值两侧的下一小时高位条件概率},
+    title style={font=\small, yshift=-2pt},
+    xlabel={当前不可用比例 $r_{z,t}$ 区间},
+    ylabel={$P(S_{z,t+1}=1\mid r_{z,t})$（\%）},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    xmin=0.4, xmax=6.7, ymin=0, ymax=114,
+    xtick={1,2,3,4,5,6},
+    xticklabels={{$[0,.4)$},{$[.4,.6)$},{$[.6,.7)$},{$[.7,.8)$},{$[.8,.9)$},{$[.9,1]$}},
+    ytick={0,20,40,60,80,100},
+    ymajorgrids=true, grid style={color=black!12, line width=0.4pt},
+    axis line style={color=black!65, line width=0.55pt},
+    tick style={color=black!65, line width=0.5pt},
+    legend style={at={(0.03,0.97)}, anchor=north west, draw=none, fill=white, fill opacity=0.85, text opacity=1, font=\scriptsize, legend columns=1}
+  ]
+    \addplot[fill=figGold!55, draw=figGold, line width=0.5pt] table[x=idx, y=train] {图表/level_prob.dat};
+    \addlegendentry{训练期}
+    \addplot[fill=figTeal!85, draw=figTeal!90!black, line width=0.5pt] table[x=idx, y=test] {图表/level_prob.dat};
+    \addlegendentry{测试期}
+    % Threshold divider between bin 4 ([0.7,0.8)) and bin 5 ([0.8,0.9))
+    \draw[dashed, color=black!60, line width=0.75pt] (axis cs:4.5,0) -- (axis cs:4.5,114);
+    \node[anchor=east, font=\scriptsize, color=black!70] at (axis cs:4.38,104) {新发区 ($S_t=0$)};
+    \node[anchor=west, font=\scriptsize, color=black!70] at (axis cs:4.62,104) {持续高位};
+    % Key value labels on test bars
+    \node[anchor=south, font=\scriptsize, color=figTeal!90!black] at (axis cs:4.16,8.2) {7.4};
+    \node[anchor=south, font=\scriptsize, color=figTeal!90!black] at (axis cs:5.16,73.5) {72.4};
+    \node[anchor=south, font=\scriptsize, color=figTeal!90!black] at (axis cs:6.16,91.8) {90.8};
+  \end{axis}
+\end{tikzpicture}
+\caption{不可用比例的强自相关与阈值两侧的粘滞断层。(a) 训练期、测试期在 1 至 168 小时各阶滞后上的合并自相关曲线，短时高惯性和 24 小时周期上的峰值都清楚可见；(b) 以当前比例 $r_{z,t}$ 分箱，统计下一整点落到高不可用状态（$\ge0.8$）的经验概率，虚线即 $\tau=0.8$ 边界，从新发区的 0.07\%—7.35\% 跨到持续高位区的 72.43\%—90.75\%，概率约相差十倍。}\label{fig:autocorr}
+\end{figure}
+
+\subsection{统一评测协议与指标体系}
+回归与分类、树模型与神经网络、是否启用前态门控，都在同一套\textbf{统一全域日预算协议}下比较。每天给出 $24\times275=6{,}600$ 个区域小时，模型按风险分数降序排列，取前 1\% 即 66 条进入名单（下文也称 Top-66 名单），同分时按目标小时与区域编号升序决定。所谓前态门控，是指推理时利用已知的当前状态，把 $S_{z,t}=1$ 的区域压到名单末尾。59 天测试期合计发出 $59\times66=3{,}894$ 条预警。
+
+AP（Average Precision，平均精度）衡量逐个考察排序时的精确率对召回率加权平均，数值上等于精确率—召回率（Precision-Recall，PR）曲线下的面积；随机排序时其期望等于正类比例。以下三类指标共用同一份 3,894 条预警名单和完整测试集。
+
+新发事件的度量是名单里命中的 $0\to1$ 次数（\textbf{新发命中数}）及其占 993 次总新发的比例（\textbf{新发召回率}）。由于总预警数固定为 3,894 条，名单内的\textbf{新发精确率}等于 $\text{新发命中}/3{,}894$。若要排除固定预算与名额分配方式的干扰，则只在当前正常子集（$S_{z,t}=0$）上计算\textbf{新发 AP}，它衡量模型对尚未越线区域的风险排序本身，随机基准为 $993/382{,}941\approx0.0026$（0.259\%），分母 $382{,}941=381{,}948+993$ 是持续正常与新发两类样本之和。
+
+若目的是全局监控与成本核算，则看所有高位 $S_{z,t+1}$：\textbf{整体 AP} 是在全样本上以 $S_{z,t+1}$ 为标签的 PR 曲线下面积；\textbf{高位精确率}为名单内下一小时确实处于高位的比例，持续高位与新发都计入；\textbf{误报数}为名单内下一小时仍低于 80\% 的条数，即 $3{,}894-\text{持续高位命中}-\text{新发命中}$。启用门控后预警全部投向正常区域，高位精确率与新发精确率相等。
+对输出连续值的模型，另记录均方根误差（Root Mean Squared Error，RMSE），用来比对连续精度与预警命中之间的差别。
+
+实验按训练样本量分成两段，内部严格对齐。第~\ref{sec:diag}~节与第~\ref{sec:ablate}~节共用一份 65,536 行的训练集，由固定随机种子 1248 均匀抽取而来，其中高位样本 1,086 个、新发 427 次，用来完成跨范式基准、失配诊断和目标消融；第~\ref{sec:full}~节则使用全部 554,400 行训练样本，在同等条件下比较各类树模型与改进方向。排序先按离线全天口径评估，即把同一天 $24\times275$ 个候选放在一起取分数最高的 66 个；无法预知当日后续小时的逐小时方案单独放在第~\ref{sec:robust}~节。
+
+\section{跨范式基准评估与失配机理诊断}\label{sec:diag}
+
+\subsection{受控抽样基准下的跨范式比较}\label{sec:bench}
+对比对象包括无需训练的三条滞后基线（当前值、昨日同刻、上周同刻）、经典表格分类模型、主流深度时序架构，以及零样本参照 Timer（详见下文）。其中表格分类模型与深度时序架构在同一份 65,536 行训练集上训练，超参数和训练轮数只看 12 月验证集；上述参照最终都在完整的 1—2 月测试集上按同一套规则评分：
+
+无需训练的三条滞后基线都不经过拟合：把当前值 $r_{z,t}$ 当作持续预测值直接打分，或改用昨日同刻 $r_{z,t+1-24}$、上周同刻 $r_{z,t+1-168}$ 作为分数排序；两个滞后项在 $t$ 时刻都已知，不含未来信息。
+
+经典表格分类模型一共使用 30 维输入。最多的是基础历史 H，占 20 列，描述本区过去 168 小时的当前值、滞后项、1h/3h 差分，以及 3/24/168h 三个窗口上的均值、标准差和最大值。区域属性与全市历史合起来 5 列，前者是总桩数和站点数各自的 $\log(1+x)$，后者取截至 $t$ 的全市均值、1h 变化量与 24h 均值。剩下的 5 列留给目标日历，由小时、星期的正余弦和一个周末示性变量组成。本文比较了三种模型：带正则化的 Logistic 回归，交叉熵之外加 $L_1$ 或 $L_2$ 惩罚，惩罚强度 $C_{\mathrm{reg}}$ 由验证集选为 1；100 棵树的随机森林，验证集选定深度 14、叶节点最少 6 个样本\cite{rf}；以及 LightGBM，160 棵树、学习率 0.07、叶节点最少 60 个样本，叶数上限在 15 和 31 之间择优\cite{lgb}。
+
+深度时序模型都使用同一段 168 小时历史，目标是下一整点的不可用比例，损失取均方误差（Mean Squared Error，MSE）。训练配置统一为 AdamW（学习率 0.002、权重衰减 0.001、每轮 128 步、最多 5 轮），轮次按验证子样本的 MSE 选择；每个模型在种子 17、29、43 上各训一次，报告均值和范围。
+
+所用实现均来自对应论文的官方开源代码：DLinear（25 点趋势—残差线性分解\cite{dlinear}）、Informer（ProbSparse 注意力\cite{informer}）、标准 PatchTST（块长 16、步长 8 的通道独立分块注意力\cite{patch}）、TimeMixer（168/84/42 三尺度可分解混合\cite{timemixer}）和 iTransformer（单区、275 区跨区注意力两套对照\cite{itrans}）。此外还比较了双流指数分解的 xPatch\cite{xpatch,xcode}（池化维度适配单步输出），而第~\ref{sec:ablate}~节的受控消融统一采用单层轻量 PatchTST（7 个互不重叠的 24 小时块、隐层 16、2 头注意力）。
+
+Timer\cite{timer} 取官方公开的 6,740 万参数预训练权重并冻结，不做微调；输入过去 672 小时（28 天，按 96 小时分块），取下一预测块的第一点。它的上下文长度和预训练背景与其他模型不同，只作单独参照。
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{受控抽样基准（65,536 训练行）下各范式的时间外测试表现}\label{tab:bench65k}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+模型 & 输入 & 整体 AP & 新发 AP & 高位精确率(\%) & 新发命中（范围） & 召回(\%) & RMSE\\\midrule
+\BenchRows
+\bottomrule\end{tabular}
+\tabnote{无参数基线与零样本 Timer 之外，各监督模型用的是同一份 65,536 行训练集，并按每日 66 条全域预算评分，59 天合计 3,894 条，对应总新发 993 次。多初始种子的深度模型给出种子 17、29、43 的均值与新发命中范围；$^\dagger$xPatch 只跑了种子 17；$^\ddagger$Timer 用冻结的外部预训练权重和 672 小时上下文，仅作参照。横线表示该分类模型没有连续预测头。}
+\end{table}
+
+各范式的共同现象是，连续预测误差低、整体排序精度高的模型，新发命中并未相应增加（表~\ref{tab:bench65k}）。
+
+深度连续预测器的 RMSE 普遍降到 0.0459—0.0518，明显好于持续值基线的 0.0559，高位精确率都在 93\%—95\%，全域预算下平均只命中 30.0—53.7 次新发，召回率 3.0\%—5.4\%。标准 PatchTST 的均值 RMSE 最低（0.0459）、整体 AP 与 DLinear 并列最高（0.887），新发却只平均命中 34.0 次，还不如 RMSE 略高的 TimeMixer（53.7 次，三个种子上都比标准 PatchTST 高），甚至低于只有 338 个参数的 DLinear（39.3 次）。给 iTransformer 加上全部 275 区的跨区历史后，三次训练的均值从 48.7 次微降到 47.3 次（种子 17、29、43 分别为 42$\to$48、44$\to$42、60$\to$52），在目前的样本量下看不到稳健的跨区增益。零样本 Timer 用了四倍上下文和外部预训练，RMSE 压到 0.0463，新发也只命中 46 次。
+
+表格分类模型的情形有所不同。线性 Logistic 回归的新发 AP 只有 0.157—0.159；非线性树模型在 65,536 行数据上把新发 AP 提到 0.236（LightGBM）和 0.249（随机森林），整体 AP 也都不低于 0.915。但一到全域预算，两个树模型都只命中 22 次，甚至明显少于连续误差大得多的昨日同刻基线——后者 RMSE 0.0947，却命中 113 次。
+
+特征来源的边际作用列在表~\ref{tab:fe}。叶数上限固定为 15 时，加入区域总桩数与站点数让验证新发 AP 从 0.201 升到 0.210；特征组逐级增多，测试新发 AP 也从 0.224 稳步走到 0.236。区域容量的作用可以用波动幅度来解释，容量小的区域里占用一个桩就会引起较大的比例波动，在可评分样本中，总桩数不超过 20 的区域高位状态（$S=1$）占比为 5.49\%，超过 60 桩的区域只有 0.26\%。不过测试新发 AP 上升的同时，全域未门控的命中数却从 27 次退到 22 次；只在出分阶段做前态门控（表末列），命中数便升至 552 次。下一节按状态转移拆解这一反差的来源。
+
+\begin{table}[htbp]
+\centering\small
+\caption{LightGBM（65,536 训练行）的累计特征消融}\label{tab:fe}
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{lrrrrrrr}\toprule
+特征组 & 列数 & 验证新发 AP$^\ast$ & 所选叶数 & 测试整体 AP & 测试新发 AP & 全域命中 & 门控命中\\\midrule
+\FeatureRows
+\bottomrule\end{tabular}
+\tabnote{$^\ast$这一列把叶数上限固定在 15，以便单独看特征的边际贡献；后五列的叶数上限由验证集锁定。最后两列都按每日 66 条的总预算评估，其中“门控命中”是借助已知前态把当前高位区域压到排位末尾之后的新发命中数。}
+\end{table}
+
+\subsection{失配机理诊断：名额挤占与条件均值收缩}\label{sec:mechanism}
+全域日预算下，回归误差小的深度模型与新发 AP 不低的树模型都没能转化出更多命中，原因要从 3,894 条预警的去向看。失配有两层：持续高位先把固定名额占去，平方误差目标又把突升样本的预测拉向条件均值（下称条件均值收缩）。把测试样本按四类状态转移拆开，先看轻量 PatchTST 纯回归版 \sourcecode{Patch-Reg} 的预测均值，再追踪它和双头联合训练版 \sourcecode{Patch-Dual}、\sourcecode{Patch-DualW} 的 3,894 条预警分别流向哪一类（表~\ref{tab:state}）。双头结构稍后详述，这里先说明：\sourcecode{Patch-Dual} 在同一个轻量 PatchTST 编码器后并接回归头和高位分类头，分类头以 $S_{z,t+1}$ 为目标，新发标签 $E_{z,t+1}$ 只用于分类损失加权；\sourcecode{Patch-DualW} 把新发正例的权重乘以 $1+\beta$（$\beta\ge0$ 为额外权重系数），验证集锁定 $\beta=8$，即新发正例取 9 倍权重（详见第~\ref{sec:ablate}~节）。
+
+\begin{table}[htbp]
+\centering\small
+\caption{按状态转移拆解的连续预测均值与全域日预算名额流向（种子 17）}\label{tab:state}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrrrr}\toprule
+状态转移 & 样本数 & 当前均值 & 目标均值 & Reg 预测均值 & Reg 入选 & Dual 入选 & DualW 入选\\\midrule
+\TransitionRows
+\bottomrule\end{tabular}
+\tabnote{Reg、Dual、DualW 依次是轻量 PatchTST 的纯回归版、双头联合训练版和双头新发加权版，详见第~\ref{sec:ablate}~节。最后三列各自加总均为 3,894 条预警。}
+\end{table}
+
+表~\ref{tab:state} 把限制常规模型的机理拆成了两个可以分别处理的部分。
+挤占的作用可以从预警去向直接看到。测试期里，已知当前处于高位时下一小时维持高位的条件概率为 $5{,}463/(5{,}463+996)=84.6\%$，当前正常区域发生新发的概率却只有 $0.26\%$。能把 $r_{z,t+1}$ 或 $P(S_{z,t+1}=1)$ 估准的模型，通常会把持续高位排在排序名单最前：\sourcecode{Patch-Reg} 的 3,894 条预警中有 3,622 条（93.0\%）落入持续高位，命中的新发仅 42 条，其中 38 次来自 $r_{z,t}\ge0.6$ 的近阈样本，$r_{z,t}<0.6$ 的 422 次隐蔽突升仅命中 4 次。昨日同刻基线命中 113 次，源于它对持续高位区域的估计偏差较大（精确率 84.69\%），客观上释放了名额，与其突升识别能力（新发 AP 仅 0.105）关联有限。不做任何重训、只利用预测时刻已知的 $S_{z,t}$ 加前态门控的反事实检验也支持这一解释：65,536 行 LightGBM 的新发命中从 22 次升到 552 次，\sourcecode{Patch-Reg} 从 42 次升到 411 次。
+
+条件均值收缩则体现在连续预测值上。把挤占完全去掉、只看当前正常子集，表~\ref{tab:bench65k} 里各 MSE 回归模型的新发 AP（0.088—0.163）依旧远低于抽样的 LightGBM（0.236）与随机森林（0.249）。表~\ref{tab:state} 里可以看到原因：993 次新发中，真实不可用比例从当前均值 0.559 骤升到 0.897，而 \sourcecode{Patch-Reg} 的预测均值只挪到 0.632；这 993 个样本里只有 113 次（11.38\%）的回归预测越过 0.8。反过来在持续高位上，它的预测均值 0.920 紧贴真实值 0.945。平方误差损失的最优解是给定历史下的条件期望，而在潜在越线时刻，给定历史后下一小时多数情形仍维持正常、仅少数骤升，条件期望因此被拉低，突升风险遭到系统性低估。
+
+2023 年 1 月 16 日 08 时的区域 568 可作为例子（图~\ref{fig:case}）：不可用比例一小时内从 0.45 升到 1.00。对 08 时这个目标时刻，连续回归给出的比例预测只有 0.567，按当天排名进不了 66 条名单；同一时刻，接入事件分类头的新发加权双头模型（后文 \sourcecode{Patch-DualW}）输出 0.714 的加权分类分数，因此入选当日预警名单。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{图表/case.pdf}
+\caption{区域 568 在 2023 年 1 月 16 日 08 时附近的连续回归预测与事件分类分数。个例取自测试期 $0.4\le r_{z,t}<0.6$ 且前后各有 12 小时观测的新发事件，按时间排序取中间者；横轴零点即新发时刻（08 时），三角形表示进入当日 Top-66 名单的点，各点只由更早的历史窗生成。}\label{fig:case}
+\end{figure}
+
+\section{面向首次越线预警的分层建模与系统探索}\label{sec:improve}
+
+条件均值收缩的根源在于训练信号：MSE 目标与分类任务、状态转移不对齐，须换成能直接刻画越线风险的学习目标；名额挤占则发生在排序环节，先用前态门控把持续高位排除在竞争之外，再靠多尺度时序特征与异构模型融合拉开正常区域内部的风险差异。第~\ref{sec:ablate}~节在 65,536 行抽样基准上检查目标与多头改造，第~\ref{sec:full}~节放开到全量数据评估时序结构、分层历史新发率等先验特征与树模型，最终实现见第~\ref{sec:final}~节。
+
+\subsection{第一步：统一编码器上的目标与多任务消融（65,536 抽样基准）}\label{sec:ablate}
+考察损失函数与多任务学习的作用时，需要先固定编码器结构与样本量（65,536 行）。输入窗口在送入编码器前逐窗标准化，再由轻量 PatchTST 编码器得到隐表征 $\mathbf{h}$；在 $\mathbf{h}$ 后拼接窗口均值 $\mu_w$、标准差 $s_w$ 与末端最新观测值，以补回标准化抹去的绝对负荷水平，得到共享表征，回归头与分类头都接在这一表征上。记样本 $i$ 的下一整点真实比例、高位标签与新发标签为 $r_i,S_i,E_i$，模型输出连续预测 $\hat r_i$ 与分类概率 $\hat p_i$，联合损失取
+\begin{equation}\label{eq:joint}
+  \mathcal{L} = \frac{1}{n}\sum_{i=1}^n \Big[(\hat r_i - r_i)^2 + 0.1\,(1 + \beta E_i)\,\ell(S_i, \hat p_i)\Big],
+\end{equation}
+其中 $\ell(y,p)=-y\log p-(1-y)\log(1-p)$ 为二元交叉熵；$\beta\ge0$ 控制新发正例在分类项上的额外权重，故新发正例的实际权重为 $1+\beta$。在式~\eqref{eq:joint} 的两项之间作取舍，可得四组对照：\sourcecode{Patch-Reg} 只保留 MSE 回归，直接按 $\hat r_i$ 排序；\sourcecode{Patch-Cls} 移除回归头，仅做交叉熵分类；\sourcecode{Patch-Dual} 同时保留两个头并取 $\beta=0$；\sourcecode{Patch-DualW} 在 Dual 基础上取 $\beta=8$，该值由验证集在 $\{8,32\}$ 中选定。所有组均在种子 17、29、43 上独立训练 5 轮，dropout 取 0.05，带分类头的版本依据验证新发 AP 选轮。三种子结果及同等预算下的门控表现见表~\ref{tab:ablate65k}。
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{轻量 PatchTST 编码器下的目标与多任务消融（65,536 训练行，三种子汇总）}\label{tab:ablate65k}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+变体 & 整体 AP & 新发 AP & 全域命中（范围） & 精确率(\%) & 误报 & 门控命中（范围） & RMSE\\\midrule
+\AblationRows
+\bottomrule\end{tabular}
+\tabnote{带“范围”的两处给出种子 17、29、43 的区间，其余数值均为三种子均值；精确率是全域预算下的高位精确率；门控命中指把同一批已训练模型的输出加上前态门控后，每日 66 条名单里的新发命中数。}
+\end{table}
+
+表~\ref{tab:ablate65k} 与图~\ref{fig:trade}(b) 的三种子结果表明，排序改善首先来自监督目标的改变。
+把 \sourcecode{Patch-Reg} 换成 \sourcecode{Patch-Cls} 后，新发 AP 从 0.139 跳到 0.216，全域平均命中从 42.0 升到 169.0；保留回归头构成双头的 \sourcecode{Patch-Dual} 后，全域平均命中进一步升到 278.3，种子 17 达到 307 次，其中 $r_{z,t}<0.6$ 的隐蔽突升命中从 4 次增加到 70 次。以种子 17 为例做单日块配对重采样（每天作为一个块，有放回抽 59 个测试日后汇总命中与召回，重复 5,000 次），其相对纯回归的新发召回净增 26.69 个百分点，95\% 置信区间为 $[23.26,30.42]$。把名额挤占完全消除、只看前态门控口径时，\sourcecode{Patch-Dual} 在三个种子上仍一致领先（均值 533.0，纯回归 402.0）。这些结果支持如下判断：辅助回归带来的收益主要来自共享表征在正常子集内排序的改善，持续高位排名的变动不足以解释它。
+
+全域未门控时出现名单置换：以表~\ref{tab:state} 的种子 17 为例，\sourcecode{Patch-Dual} 的持续高位命中从 \sourcecode{Patch-Reg} 的 3,622 条变为 2,295 条；按三种子平均（表~\ref{tab:ablate65k}），误报从 222 条变为 1,130 条，高位精确率为 70.98\%（\sourcecode{Patch-Reg} 为 94.30\%）。这一结构与后文采用前态门控的方向一致：由前态门控将当前高位移出名单，正常区域内部排序的改善来自双头结构。
+
+在 65k 受控设定下，\sourcecode{Patch-DualW} 直接加重了新发正例权重：门控口径三种子均值分别为 \sourcecode{Patch-DualW} 480.3、\sourcecode{Patch-Dual} 533.0；新发 AP 分别为 \sourcecode{Patch-Dual} 0.215、\sourcecode{Patch-DualW} 0.188。\sourcecode{Patch-DualW} 未超过 \sourcecode{Patch-Dual} 且种子间波动较大，因此后续放开样本量，转向目标、架构与融合层面的改进。
+
+\subsection{第二步：全量训练基准下的多类改进方向系统评估（554,400 行）}\label{sec:full}
+与第~\ref{sec:bench}~节的 65,536 行抽样基准不同，本节把训练样本扩至全部 554,400 行，在同一基准上比较损失函数、时序结构、分层历史新发率等先验特征与树模型等方向的改进，并纳入 30 维特征的全量 LightGBM（记作 \sourcecode{GB-H}）。神经方案统一训练 8 轮，优化器 AdamW，基础学习率 0.002，批大小 1,024；事件类模型按 12 月完整验证集在每日 66 条预算下的新发命中数选轮，回归类按验证 RMSE 选轮；种子 17、29、43 各自独立训练后，对逐点预测取均值作为集成评分。验证选型、超参数与融合权重均在测试评估之前依据 12 月验证集锁定。
+
+全量阶段的两条线索来自前一节的诊断。神经侧的多种时序编码、卷积结构、分层历史先验与排序损失在验证集上收益趋于饱和，提示提升须转向越线前的充电负荷信号；即便控制自身占用率与目标小时固定效应，再加入空间邻区、假日效应或五分钟重建，增益仍不稳定。从特征来源看，占用率是负荷累积到整点的结果快照，越线前的累积过程记录在公开的充电流量与充电时长里；训练抽样中新发正例约占 0.6\%（测试期当前正常子集约 0.26\%），名额又长期被持续高位占据。据此，树端可先用高位标签刻画风险边界，再借前态门控释放正常区域名额。沿着这两条线索，树与神经共用同一批外部表，实验收敛到第~\ref{sec:final}~节的最终实现（外部因果特征、高位标签树、外部特征神经先验与验证集锁定秩融合）。
+
+为把样本量、标签目标与前态门控三者的作用分开，全量实验先立三条参照。神经一侧有两条模型。\sourcecode{Base-High} 沿用高位标签 $S_{z,t+1}$ 并以 8 作为全部高位正例的权重，\sourcecode{Base-Onset} 则把监督信号换成新发事件 $E_{z,t+1}$；两者结构相同，均为轻量 PatchTST 编码器配 168 小时窗口输入，正类权重 8 作用在二元交叉熵上（与第~\ref{sec:ablate}~节仅对新发加权的 $1+\beta$ 不同），差别只在监督标签。树一侧的 \sourcecode{GB-H} 即 30 维特征的全量高位 LightGBM。三者均另测了加前态门控后的表现。以此为基础，探索方向按机制分成五个分段，表~\ref{tab:full554k} 给出核心对照、各分段的代表性正负方案与树-序列融合结果；逐项参数、单种子表现及算力账本见随文提交的配套实验报告。
+
+表~\ref{tab:full554k} 涉及的自拟名称按用途归类如下。损失与状态转移方面主要有：按当前状态分别设头的 \sourcecode{TransDualHead}，按预测置信度给易分样本降权的 Focal 损失，在批内挑选难样本对的难负例排序，以及同时预测 0.6、0.7、0.8、0.9 四道阈值的有序阈值辅助学习。偏时序与先验的一组包括：在 42 个 4 小时片段上做因果空洞卷积的 \sourcecode{CausalTCN}，按相同小时找历史相似日的同刻相似日检索，用分层经验贝叶斯收缩估计历史新发率的 \sourcecode{HierRisk-NN}，拟合日、周周期的谐波季节残差，自动选配方的 \sourcecode{TimeRecipe}，还有以时间前推树输出作软标签的树教师蒸馏。三行 LightGBM 分别是表内的“原特征高位 LightGBM（30 维）”“同特征新发 LightGBM（30 维）”和“增强特征新发 LightGBM（50 维）”，对应正文的 \sourcecode{GB-H}、\sourcecode{GB-E} 与 \sourcecode{GB-Eplus}。\sourcecode{Fusion} 是把门控高位神经与增强新发树各转成百分位排名后按 0.5:0.5 相加，详见第~\ref{sec:final}~节；最终实现同样在那里给出。
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{全量训练基准（554,400 训练行，神经模型为三种子集成）下的系统比较}\label{tab:full554k}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcrrrrrr@{}}\toprule
+模型与改进机制 & 门控 & 验证命中 & 测试命中 & 召回(\%) & 新发 AP & 精确率(\%) & 误报\\\midrule
+\FullDataRows
+\bottomrule\end{tabular}
+\tabnote{验证期有 1,060 次新发，测试期 993 次，所有模型都按每日 66 条的统一全域预算评分；门控列标明是否启用前态门控，召回为新发召回率，精确率为高位精确率，表中未另注明的“命中”均指新发命中。行序分五段：先是全量基准与前态门控对照，其次是损失函数与状态转移建模、多尺度时序与时空结构、TimeRecipe 自动回归配方，最后是新发目标树模型与树-序列异构融合。未列出的中等表现方向在正文综述，完整参数见配套报告。}
+\end{table}
+
+
+
+门控与监督目标各自的作用可以分开估量。在 554,400 行全量数据上，仅把 \sourcecode{Base-High} 的监督标签换成直接的新发，未门控测试命中就从 266 次升到 483 次；标签不变而直接施加前态门控时，命中升幅更大，达到 569 次，新发 AP 保持 0.285，明显高于 \sourcecode{Base-Onset} 的 0.247。全量高位 LightGBM 加门控后同样从 30 次升至 578 次，新发 AP 为 0.291。样本极度不平衡时，高位分类损失提供的正类梯度更充足，先把风险排序建立起来，再借助已知的前态门控即可把排序能力转化为新发预警。
+
+损失与状态转移方面借鉴竞争风险建模\cite{deephit}：\textbf{状态转移双头模型（\sourcecode{TransDualHead}）}在共享编码器后按当前状态设两个条件头，分别对应“正常$\to$高位”与“高位$\to$高位”，打分用 $(1-S_{z,t})\,\sigma(s_{\mathrm{onset}})$。其中 $\sigma(\cdot)$ 为 sigmoid，$s_{\mathrm{onset}}$ 是“正常$\to$高位”头的未归一化对数几率（logit）；当前已高位时分数为零，相当于自带硬门控。它测试命中 566 次，比门控的 \sourcecode{Base-Onset}（518 次）多 48 次。其余损失变体的测试命中有：有序阈值辅助学习（0.6/0.7/0.8/0.9 四道阈值）500 次，四类转移监督对比学习（对 $0\to0$、$0\to1$、$1\to1$、$1\to0$ 四类样本另做分类）491 次，Focal 损失 459 次，批内难负例成对排序 438 次；其中批内方法受小批次头部负例分布影响，与按自然日汇总后的全局 Top-66 边界不一致。
+
+时序结构中，因果空洞卷积与分层历史先验带来了稳定增益。前者把 168 小时切成 42 个 4 小时片段，接上五层扩张率为 1、2、4、8、16 的因果空洞卷积分支\cite{tcn}，得到\textbf{因果空洞卷积模型（\sourcecode{CausalTCN}）}。它不必硬门控就命中 \textbf{570 次}新发，测试新发 AP 0.277，比 \sourcecode{Base-Onset} 多 87 次，另外还有 126 条持续高位命中；570 次新发在未门控纯神经模型中最高。后者\textbf{分层历史新发率模型（\sourcecode{HierRisk-NN}）}用贝叶斯经验收缩，按区域、区域$\times$小时、区域$\times$星期小时三层估计因果累计新发率，新发 AP \textbf{0.303} 是纯神经方案中最高；命中 524 次新发时，高位精确率仍有 31.97\%，误报 2,649 条，比加门控的 \sourcecode{Base-High}（3,325 条）少 676 条，适合同时盯住持续高位和首次越线的场景。同刻相似日检索命中 526 次，谐波季节残差命中 505 次（多命中 22 次、少发 70 条误报），都高于 \sourcecode{Base-Onset}。掩码重建辅助（501 次）、地理近邻聚合（496 次）、区域日历嵌入（484 次）与分块门控循环单元（Gated Recurrent Unit，GRU）网络（474 次）等变体未稳定超过上述方案，详见配套实验报告。
+
+元学习方向也做了检验。TimeRecipe（ICLR 2026）\cite{timerecipe} 用训练期序列特征从候选架构库中自动选配方；本文让它从 120 种架构组合中推荐，再在全量数据上训练评估。最后选中的带窗口归一化分块 GRU 把测试 RMSE 压到全篇最低的 \textbf{0.0435}，高位精确率 95.25\%，但新发命中只有 50 次，其余配方在 44—59 次之间。在本文比较的基线范围内，只要训练目标仍是连续误差，新发命中便难以提升。
+
+换到树模型后，30 维特征不变，只把 LightGBM 的目标改成新发事件 $E_{z,t+1}$（\sourcecode{GB-E}），模型就自动压低当前高位区域的概率，不用显式硬门控也能命中 599 次，新发 AP 0.318。再引入区域标识、分层因果历史新发率与前六日同刻转移等特征，得到 50 维的\textbf{增强特征新发 LightGBM（\sourcecode{GB-Eplus}）}，命中 619 次，新发 AP 0.347。用时间前推的树输出作软标签去蒸馏神经网络，命中 516 次，比未蒸馏的学生基线好，但仍不如教师本身。把命中再推高一层的是两类模型的融合。在 12 月验证集上对神经与树的百分位秩搜索非负组合权重，锁定方案为\textbf{门控高位神经网络（\sourcecode{Base-High} 加门控）与 \sourcecode{GB-Eplus} 的 0.5:0.5 等权秩融合（\sourcecode{Fusion}）}，验证集命中 472 次、排第 1。测试期三种子集成的 \sourcecode{Fusion} 命中 \textbf{639 次新发}（召回率 64.35\%），新发 AP \textbf{0.377}，是当时各对比方案中最高的。它比单路门控神经（569 次）多 70 次，以 7 日为块做循环移动块配对重采样（在 59 天上首尾相接抽取，共 5,000 次），召回提升的 95\% 置信区间为 $[+4.16,+10.50]$ 个百分点，严格高于零；比最强单棵增强新发树（619 次，新发 AP 0.347）多 20 次，新发 AP 高 0.030，三个单种子融合分别命中 640、630、634 次，都高于单树；同一重采样下，相对最强单树的召回差 95\% 置信区间为 $[-0.31,+4.58]$ 个百分点。两类模型的分工不同：梯度提升决策树（GBDT）拟合分层的领域统计量，168 小时轨迹的形态则依赖序列编码器刻画；测试期结果提示二者存在一定互补。
+
+
+\subsection{最终实现：从机理到算法}\label{sec:final}
+
+最终实现沿一条主线组织：外部因果特征、高位标签树（以 $S_{z,t+1}$ 为训练标签的 LightGBM）、带外部特征的新发风险先验，以及验证集锁定的秩融合。
+
+特征方面首次引入外部表。目标小时电价、区域充电流量和充电时长取自 UrbanEV 固定提交的公开表，其中流量与时长是区域整点聚合的充电能量与累计充电小时数，按小时时间戳对齐，图~\ref{fig:v2main}(a) 给出了越线前的轨迹证据。由流量/时长派生出 23 维滞后特征，包括滞后 1/2/3/6/12/24h 的对数值、相对过去 24h 均值之比、差分、按容量归一化以及相对全市的水平，再加上 8 维电价特征。因果约束与第~\ref{sec:verify}~节一致，即电价取事先公布的分时价格，流量与时长只用 $t-1$ 及更早的滞后。其作用在于流量和时长直接度量充电能量与占用时间，在占用率尚未越过 0.8 时就反映了负荷的积聚。树端用满全部 $50+23+8=81$ 维特征，LightGBM 设 300 棵树、63 片叶、学习率 0.05，三种子概率取平均；训练标签改为高位状态 $S_{z,t+1}$，推理时对当前整点已处于高位（$S_{z,t}=1$）的区域加前态门控。换成高位标签后，正类率从新发的大约 0.6\% 扩到约 1.66\%，正类梯度更充足，风险边界更易拟合；门控则直接消除了持续高位对 66 条日预算的结构性挤占，名额留给当前正常区域。该机制在验证集命中 536 次、测试集命中 689 次，测试召回 69.39\%，新发 AP 0.485，高位精确率 17.69\%。天气、兴趣点等其他外部表在本次筛特征中未带来稳定增益。
+
+
+
+神经端采用多视图多头结构，由 local、time、prior 三支组成。local 支路负责 168 小时占用率序列，将其切成 7 个 24 小时块后送入轻量 PatchTST 编码；time 支路接收 5 维日历特征，即小时、星期的正余弦与周末示性；prior 支路承载因果历史中的新发风险，本身采用 15 维输入（不含下文 21 维外部滞后特征），包括区域、区域$\times$小时、区域$\times$周小时三项分层因果新发率，6/24/168h 三项新发指数滑动平均（Exponential Moving Average，EMA），近 6/24/72/168h 四项新发计数，距上次新发时间，以及四项累计风险暴露与事件量；其后再拼上 8 维当前状态与日历上下文，包括当前比例、1h 变化、log 容量和 5 维日历。三支各输出一个 logit，经可学习的非负权重 $\operatorname{softplus}(a_m)$（$m\in\{\mathrm{local},\mathrm{time},\mathrm{prior}\}$）加权求和得到总分。训练以加权二元交叉熵（Binary Cross Entropy，BCE）为主，并在每个抽样小时内对候选添加一项 ListNet 列表级排序损失（对同一抽样小时的候选分数做 softmax，使新发样本获得更高的分布概率）
+  \begin{equation}
+    \mathcal L = \mathcal L_{\mathrm{BCE}} + 0.2\log\sum_{i\in\mathrm{eligible}} e^{s_i} - \frac{0.2}{n_+}\sum_{i\in\mathrm{pos}}s_i,
+  \end{equation}
+排序项中，eligible 指抽样小时内上一小时正常的候选，pos 为其新发子集，$n_+$ 是 pos 的样本数，$s_i$ 为模型分数；训练每批由 4 个随机抽样小时与每小时 256 个随机区域构成，没有新发样本的抽样小时跳过排序项。排序项不另设阈值参数，候选与正例沿用 $\tau=0.8$ 下的状态定义。
+
+外部滞后特征经标准化后接入 prior 支路，一共 21 维。电价占 3 维，包含当前水平、1h 差分和相对 24h 均值偏离；流量与时长占 18 维，含 log 滞后 1/2/3/6/12/24、24h 均值比、差分，以及按容量和相对全市的归一化项。树端用 31 维同类特征，包含更细的电价差分和原始滞后组合；两边使用同一批外部表和同一条因果滞后规则，列数则因各自模型的标准化与去共线需要而有差别。
+
+神经端测试命中 667 次（验证 505，测试新发 AP 0.408）。表~\ref{tab:full554k} 中加门控的 \sourcecode{Base-High} 是单编码器结构，没有 prior 支路与 ListNet 排序项，命中 569 次，两者相差 98 次。
+
+
+
+
+
+融合时两路都先过前态门控，再把分数各自转换为 $[0,1]$ 区间的百分位秩 $R_{\mathrm{tree}},R_{\mathrm{neural}}$，具体做法是在评估集（即 1—2 月测试期全部 389,400 个可评分区域小时）的全部候选上，按两路分数各自的经验累积分布函数（Cumulative Distribution Function，CDF）将原始分数映射为百分位秩（rank-CDF；单模型内部排序不变，只消除两路概率尺度差异；该映射使用评估集全体分数分布，严格按当刻 275 个区域重算的在线对照见第~\ref{sec:scope}~节），然后按 $s_{\mathrm{fuse}}=0.70R_{\mathrm{tree}}+0.30R_{\mathrm{neural}}$ 加权相加。该权重由 12 月验证集搜出，验证集新发命中 547 次，高于高位树的 536 次与神经端的 505 次；锁定之后在测试集命中 \textbf{698/993}，新发召回率 70.29\%，新发 AP 0.481，高位精确率 17.93\%，比原版最好的 \sourcecode{Fusion}（639 次）多 59 次（表~\ref{tab:full554k} 末行）。按 7 日循环块做 5,000 次配对重采样，召回率从 64.35\% 提高到 70.29\%，提升 5.94 个百分点，95\% 置信区间为 $[+3.76,+8.08]$ 个百分点，严格高于零。
+
+最终版本相对原版 Fusion 的差异体现在输入、树端、神经端与融合权重四个环节：输入从占用率历史扩至电价、充电流量与充电时长，树端以高位状态为训练目标并在推理时把当前已高位区域移到名单后部，神经端接入同一批外部特征，两路再按验证集选定的 0.70/0.30 权重作秩融合。图~\ref{fig:v2main}(a) 是越线前 12 小时的负荷轨迹，图~\ref{fig:v2main}(b) 对比各步骤的命中变化。
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+  % Panel (a): Full-data 554k Pareto Trade-off
+  \begin{axis}[
+    name=ax1,
+    width=0.52\linewidth, height=4.9cm,
+    title={(a) 统一日预算下的多目标权衡（全量 554k）},
+    title style={font=\small, yshift=-2pt},
+    xlabel={新发召回率（\%）},
+    ylabel={高位精确率（\%）},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    xmin=0, xmax=78, ymin=0, ymax=106,
+    xtick={0,15,30,45,60,75},
+    ytick={0,20,40,60,80,100},
+    ymajorgrids=true, grid style={color=black!12, line width=0.4pt},
+    axis line style={color=black!65, line width=0.55pt},
+    tick style={color=black!65, line width=0.5pt},
+    clip=false
+  ]
+    % Approximate Pareto frontier guide
+    \addplot[dashed, color=figGray!70, line width=0.75pt] coordinates {
+      (3.02, 95.71) (26.79, 77.35) (46.22, 47.00) (52.77, 31.97) (57.40, 17.87) (64.35, 16.41) (70.29, 17.93)
+    };
+    % Points
+    \addplot[only marks, mark=square*, mark size=2.2pt, color=figGray] coordinates {(3.02, 95.71)};
+    \node[anchor=west, font=\scriptsize, color=figGray] at (axis cs:4.8, 98.5) {未门控高位树 GB-H (3.0\%, 95.7\%)};
+
+    \addplot[only marks, mark=*, mark size=2.1pt, color=figBlue] coordinates {(5.04, 95.25)};
+    \node[anchor=west, font=\scriptsize, color=figBlue] at (axis cs:7.0, 88.0) {TimeRecipe-GRU};
+
+    \addplot[only marks, mark=diamond*, mark size=2.5pt, color=figBlue] coordinates {(26.79, 77.35)};
+    \node[anchor=west, font=\scriptsize, color=figBlue] at (axis cs:28.5, 79.0) {Base-High};
+
+    \addplot[only marks, mark=triangle*, mark size=2.4pt, color=figGray] coordinates {(46.22, 47.00)};
+    \node[anchor=west, font=\scriptsize, color=figGray] at (axis cs:48.0, 49.0) {Focal};
+
+    \addplot[only marks, mark=square, mark size=2.1pt, color=figBlue, thick] coordinates {(48.64, 31.69)};
+    \node[anchor=east, font=\scriptsize, color=figBlue] at (axis cs:46.8, 30.5) {Base-Onset};
+
+    \addplot[only marks, mark=square*, mark size=2.4pt, color=figTeal] coordinates {(52.77, 31.97)};
+    \node[anchor=south west, font=\scriptsize, color=figTeal] at (axis cs:52.2, 33.5) {HierRisk-NN};
+
+    \addplot[only marks, mark=diamond*, mark size=2.6pt, color=figTeal] coordinates {(57.40, 17.87)};
+    \node[anchor=east, font=\scriptsize, color=figTeal] at (axis cs:55.0, 19.5) {CausalTCN};
+
+    \addplot[only marks, mark=triangle*, mark options={rotate=180}, mark size=2.3pt, color=figBlue] coordinates {(57.30, 14.61)};
+    \node[anchor=east, font=\scriptsize, color=figBlue] at (axis cs:54.5, 9.0) {Base-High+门控};
+
+    \addplot[only marks, mark=diamond, mark size=2.4pt, color=figGray, thick] coordinates {(62.34, 16.18)};
+    \node[anchor=north, font=\scriptsize, color=figGray] at (axis cs:64.5, 11.2) {增强树};
+    \draw[color=figGray!80, line width=0.45pt] (axis cs:62.34,14.4) -- (axis cs:64.0,10.5);
+
+    \addplot[only marks, mark=star, mark size=3.6pt, color=figGold, thick] coordinates {(64.35, 16.41)};
+    \node[anchor=south, font=\scriptsize\bfseries, color=figGold] at (axis cs:62.0, 22.8) {Fusion};
+    \draw[color=figGold, line width=0.55pt] (axis cs:64.35,18.4) -- (axis cs:63.5,22.8);
+    \addplot[only marks, mark=star, mark size=4.2pt, color=figTeal, thick] coordinates {(70.29, 17.93)};
+    \node[anchor=south east, font=\scriptsize\bfseries, color=figTeal] at (axis cs:71.8, 27.5) {最终实现};
+    \draw[color=figTeal, line width=0.55pt] (axis cs:70.29,19.8) -- (axis cs:71.2,26.5);
+  \end{axis}
+
+  % Panel (b): 65k Controlled Ablation Seed Stability
+  \begin{axis}[
+    at={(ax1.east)}, anchor=west, xshift=1.15cm,
+    width=0.43\linewidth, height=4.9cm,
+    title={(b) 轻量 PatchTST 消融跨种子表现（65k）},
+    title style={font=\small, yshift=-2pt},
+    xlabel={随机种子},
+    ylabel={新发召回率（\%）},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    xmin=0.8, xmax=3.2, ymin=0, ymax=46,
+    xtick={1,2,3}, xticklabels={17,29,43},
+    ytick={0,10,20,30,40},
+    ymajorgrids=true, grid style={color=black!12, line width=0.4pt},
+    axis line style={color=black!65, line width=0.55pt},
+    tick style={color=black!65, line width=0.5pt},
+    legend style={at={(0.5,0.98)}, anchor=north, draw=none, fill=none, font=\scriptsize, legend columns=2, column sep=5pt}
+  ]
+    \addplot[color=figBlue, mark=*, mark size=2pt, line width=1.1pt] coordinates {(1,4.23) (2,3.93) (3,4.53)};
+    \addlegendentry{Reg}
+    \addplot[color=figGray, dashed, mark=square*, mark size=2pt, line width=1.1pt] coordinates {(1,13.60) (2,11.18) (3,26.28)};
+    \addlegendentry{Cls}
+    \addplot[color=figTeal, mark=diamond*, mark size=2.3pt, line width=1.1pt] coordinates {(1,30.92) (2,23.87) (3,29.31)};
+    \addlegendentry{Dual}
+    \addplot[color=figGold, dashed, mark=triangle*, mark size=2.2pt, line width=1.1pt] coordinates {(1,17.02) (2,25.68) (3,33.84)};
+    \addlegendentry{DualW}
+  \end{axis}
+\end{tikzpicture}
+\caption{(a) 每日 66 条预算下的高位精确率—新发召回率权衡：全量训练（554k）主要模型的分布，虚线为图中代表性方案之间的权衡参考线（示意，不是严格非支配前沿），最终实现位于（70.29\%, 17.93\%）；(b) 65k 受控消融中四种变体在三次独立初始化下的新发召回波动。需要区分：图中“未门控高位树 GB-H”并不是最终版的“外部特征高位树”，后者见第~\ref{sec:final}~节。}\label{fig:trade}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{图表/v2_mechanism_results.pdf}
+\caption{最终实现的机制证据与各步骤结果。(a) 取测试期 993 次新发之前的 12 小时，左轴为越线区域的平均占用率，右轴为相对本区正常小时均值的充电时长与流量。越线前 12—2 小时，外部负荷已在正常均值 1.3—1.6 倍附近并缓慢抬升，越线前 1 小时升到约 2.1 倍；此时占用率还只有 0.559，要到 $t=0$ 才越过 0.8。可见外部负荷的抬头早于占用率阈值。(b) 最终实现各步骤在验证集与测试集上的新发命中推进，柱顶数字为测试新发召回率，最终实现测试集命中 698/993，逐小时在线为 649/993。}\label{fig:v2main}
+\end{figure}
+
+最终实现在图~\ref{fig:trade}(a) 中位于（70.29\%, 17.93\%），新发召回高于图中其他方案。若希望同时覆盖持续高位，\sourcecode{HierRisk-NN}（精确率 31.97\%，召回 52.77\%）或谐波季节残差（33.49\%，50.86\%）处在折中位置；若更看重高位精确率，可以沿图的左上方选点。原版 \sourcecode{Fusion} 的新发召回为 64.35\%，最终实现提高到 70.29\%（误报 3,196 条）。最终工作点取决于漏报首次越线、漏掉持续高位与无效调度三类代价的相对大小。
+
+\section{部署稳健性与数据因果审计}\label{sec:robust}
+在线逐小时派单评估探索阶段模型（含原版 \sourcecode{Fusion}，日内 639 次、在线 598 次）与最终实现，结果在表~\ref{tab:online}。阈值敏感性与五分钟纯因果重训两项审计基于 65,536 行轻量模型组，覆盖范围与数据使用说明见第~\ref{sec:scope}~节。
+
+\subsection{在线逐小时可执行性与跨月稳定性}
+主基准采用的日内统一排序，每天从全天 6,600 个候选中取 Top-66。该做法便于离线横向比较排序质量，但真实在线运维在整点 $t$ 做决策，无法预知当天后续小时的得分。因此本文又构造了一套按小时派单的\textbf{等额分配策略}。该策略沿用前述评估集秩归一化的融合得分；若在每个整点只用当刻 275 个区域重算百分位秩，严格在线口径下的命中数见第~\ref{sec:scope}~节。名额以四小时为周期，按 2、3、3、3 分配：0、4、8、12、16、20 时各选 2 个区域，其余整点各选 3 个。每个整点只在当刻 275 个区域内部排序，全天合计仍是 66 条。
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{全量模型（554,400 训练行）在离线日内排序与在线逐小时派单下的新发检出对比}\label{tab:online}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+模型 & 日内命中 & 日内召回(\%) & 在线命中 & 在线召回(\%) & 在线精确率(\%) & 在线误报\\\midrule
+\OnlineHourlyRows
+\bottomrule\end{tabular}
+\tabnote{59 天测试期内，两种策略发出的预警同为 3,894 条，对应总新发 993 次；表内命中均指新发命中。在线逐小时策略只在每个整点依据当刻融合得分选出 2 或 3 个区域，不依赖日内后续小时的得分排序（表内在线结果采用评估集秩归一化口径，严格按当刻重算的对照见第~\ref{sec:scope}~节）。在线精确率指在线名单中下一小时处于高位的比例（口径同高位精确率），在线误报为名单中下一小时仍低于 80\% 的条数。}
+\end{table}
+
+在线逐小时派单的结果见表~\ref{tab:online}。改用逐小时派单后，模型间的相对次序大体照旧。原版 \sourcecode{Fusion} 由离线 639 次降到在线 598 次，召回率 60.22\%；最终实现离线命中 698 次，在线仍命中 \textbf{649 次新发}（评估集秩归一化口径），召回率 65.36\%，只比离线少 49 次，也高于原版 \sourcecode{Fusion} 的 598 次。分月看，测试期 993 次新发中 1 月有 616 次、2 月有 377 次；最终实现在线口径下两个月分别命中 353 次（57.31\%）和 296 次（78.51\%），与在线总命中 649 次一致。
+
+\subsection{预算弹性与事件阈值敏感性}
+表~\ref{tab:sens} 的敏感性检验仍用第~\ref{sec:diag}、\ref{sec:ablate}~节那套 65,536 行训练集与随机种子 17 的模型组。比较内容分成两类：预算方面试了每日名额 1\%、2\%、5\% 以及在线逐小时分配，推理方面试了是否启用前态门控；阈值两行则固定按 $\tau=0.8$ 训练的分数和 3,894 条名单，只按 $\tau\in\{0.7,0.9\}$ 重算测试期真实新发标签。整组检查只针对 65,536 行受控模型组。
+
+\begin{table}[htbp]
+\centering\small
+\caption{受控 65,536 行模型在不同预警规则与阈值定义下的新发命中数（种子 17）}\label{tab:sens}
+\setlength{\tabcolsep}{5.8pt}
+\begin{tabular}{lrrrrr}\toprule
+预警规则或标签阈值 & 新发总数 & Patch-Reg & Patch-Dual & Patch-DualW & LightGBM\\\midrule
+\SensRows
+\bottomrule\end{tabular}
+\tabnote{四个模型训练时用的是同一份 65,536 行样本；LightGBM 一列为 30 维全特征高位模型，配置与 GB-H 相同。阈值敏感性两行不改动按 $\tau=0.8$ 训练出的分数，3,894 条预警名单也保持原样，只是按新阈值重新计算测试期的真实新发标签。}
+\end{table}
+
+表~\ref{tab:sens} 给出的一组数字与前面的机理一致。每日预算放宽至 5\%（330 条）时，名额挤占得到缓解，抽样 LightGBM 上升到 851 次。预算仍为 1\% 的情况下，换成逐小时在线分配、或者把判定阈值改到 70\%（1,720 次新发）与 90\%（556 次新发），双头的 \sourcecode{Patch-Dual} 分别命中 260、224、207 次，均明显高于纯回归 \sourcecode{Patch-Reg} 的 46、10、55 次。阈值两行只重算标签，分数、名单与模型训练均未变动。
+
+\subsection{原始五分钟站点数据的纯因果重建审计}
+公开的 UrbanEV 小时面板是修补过的数据\cite{repo,dryad}，并非原始观测直接汇总：缺失值靠前向、后向填充补齐，异常值则用相邻时刻的值替换。后向填充用缺失位置之后的观测回填，所取数值可能晚于目标时刻，从而可能把未来信息带进历史输入窗。该风险是否抬高模型收益需单独检验。为此，本文取来 1,362 个充电站的原始五分钟记录\cite{mirror}，重建严格纯因果的整点快照：对每个站点，只取目标整点前 60 分钟内最近一次合法的忙碌桩读数，负值与超过容量的记录都剔除；一个区域内所有站点都有有效读数时，才汇总该区域计数。
+
+再要求 168 小时历史窗和目标整点都不缺数据，测试期剩下严格可评分的样本 \CausalSample{} 行，占原测试集的 \CausalShare\%，即 $186{,}208/389{,}400$。两种口径下高位状态标签的一致率高达 \CausalMatch\%。在这个共同的可评分集合内，每天按候选数的前 1\% 向下取整，共发出 \CausalAlerts{} 条预警；表~\ref{tab:raw} 对照了原权重直接迁移与在纯因果训练集上完全重新拟合两种做法。
+
+\begin{table}[htbp]
+\centering\small
+\caption{原始五分钟站点数据纯因果重建下的防泄露审计（相同可评分样本，种子 17）}\label{tab:raw}
+\setlength{\tabcolsep}{8.0pt}
+\begin{tabular}{lrrrr}\toprule
+数据口径与参数来源 & 新发总数 & Patch-Reg & Patch-Dual & Patch-DualW\\\midrule
+\CausalAuditRows
+\bottomrule\end{tabular}
+\tabnote{第二行直接将公开小时面板训练好的权重迁移到纯因果快照评分，第三行在纯因果训练集上重训三组模型，训练轮次与损失权重沿用原验证集锁定的值。纯因果重训口径下，Patch-Reg、Patch-Dual、Patch-DualW 的误报数依次为 78、844、189；名单中其余条目为持续高位命中，即该口径 \CausalAlerts{} 条预警减去误报与新发命中。}
+\end{table}
+
+按纯因果口径重建后，测试子集的新发数从 525 次变成 574 次（表~\ref{tab:raw}）。重新训练的结果是，双头的 \sourcecode{Patch-Dual} 命中 84 次新发，纯回归 \sourcecode{Patch-Reg} 仅命中 2 次，两者相差 82 次；同为新拟合口径，\sourcecode{Patch-Reg} 的误报为 78 条，\sourcecode{Patch-Dual} 增至 844 条；按 1,835 条名单计，\sourcecode{Patch-Reg} 的持续高位命中为 1,755 条（95.6\%），\sourcecode{Patch-Dual} 为 907 条（49.4\%）；双头加权版 \sourcecode{Patch-DualW} 命中 19 次、持续高位命中 1,627 条（误报 189 条）。高位标签一致率为 99.97\%，分歧只涉及少数区域小时，但恰好落在 0.8 边界附近的分歧，就足以让新发计数从 525 跳到 574。在约 47.8\% 可评分的纯因果样本内，双头对纯回归的优势（84 次对 2 次）依然成立，未观察到该优势依赖公开面板的填充方式。
+
+\subsection{适用范围与数据来源}\label{sec:scope}
+该方法面向城市公共充电系统，要求具备小时级区域占用记录、区域容量和充电负荷数据；任务是在每日名额固定时，对首次越线事件按区域排出风险顺序。
+
+权重先在 12 月验证集确定，再到 1—2 月测试期评估；逐小时在线结果列在表~\ref{tab:online} 末行。五分钟纯因果重训只覆盖核心分类机制（\sourcecode{Patch-Reg/Dual/DualW}），最终树模型与融合模型没有做这项审计；5.2 节的预算与阈值敏感性同样只在 65,536 行轻量模型组上检验，未复测最终实现。电价特征有一个前提：目标小时分时价格必须在决策时刻已经公布；若决策时刻无法获得提前价格，应改用滞后电价或去掉该特征。主结果的百分位秩是在评估集全部候选上按经验分布计算的；如果改成每个整点只用当刻 275 个区域重算，严格在线口径的逐小时命中为 644 次（召回 64.85\%），而 649 次对应评估集秩归一化口径，二者差 5 次。换城市或换季节部署时，融合权重需用当地历史数据在验证集上重新确定。本文预警只到区域一级，可用于提前分流和巡检排班，不涉及站点层面的排队与故障调度。
+
+\medskip
+\noindent\textbf{数据来源与可复现性声明。}
+本文所用数据都能追溯到固定版本。区域小时占用矩阵和站点容量表来自 UrbanEV 公开仓库\cite{repo}，提交哈希为 \sourcecode{44f2aa0c8d89f192bce00bafb0def74a21b39c68}；原始五分钟站点记录来自公开数据镜像\cite{mirror}；各对比用深度预测架构也都采用对应论文的官方开源代码，并锁定提交版本。随论文提交的代码与结果目录里，包含预处理、训练、评估和自动制表脚本（表格由 \sourcecode{实验/build_paper_tables.py} 生成，全量探索详细报告为 \sourcecode{UrbanEV_20个深度学习改进方向_实验报告.md}），以及逐模型指标、逐日命中和块重采样结果。最终实现与逐模型结果存放在 \sourcecode{实验/tree_exp/}、\sourcecode{实验/neural_head/}、\sourcecode{结果/tree_exp/}，过程记录见 \sourcecode{ADR.md}。
+
+\section{结论}\label{sec:conclusion}
+每日 66 条固定名额下，首次越线预警的难点被本文归纳为失配机制：持续高位占掉名额，MSE 回归又在突升处低估风险。针对这两点，给出高位标签门控树与外部特征神经先验的秩融合方案：测试期命中 698/993（召回 70.29\%），逐小时在线派单命中 649/993（65.36\%，评估集秩归一化口径）。主要结论如下。
+
+在强自相关的区域面板和 1\% 的预算下，连续预测误差很低或整体 AP 较高都不能保证新发命中。65,536 行抽样基准中，深度回归模型的最低 RMSE 为 0.0459，新发召回仅 3.0\%—5.4\%；全特征树模型的整体 AP 达到 0.915—0.920，新发召回也仅 2.22\%；Logistic 回归的整体 AP 为 0.866—0.872。全量 554,400 行上 TimeRecipe 配方进一步把 RMSE 降到 0.0435，新发命中也只有 50 次。持续高位占去了名单名额，MSE 回归在突升样本上又给出偏低的预测。
+
+在 65,536 行消融中，双头联合训练在未门控与门控口径、三个种子上都胜过纯回归。全量 554,400 行数据上，前态门控、状态转移分头、因果空洞卷积和分层历史风险各自提高了神经模型的新发命中；对门控高位神经与增强特征新发 LightGBM 做等权秩融合（\sourcecode{Fusion}），测试期结果提示两类模型存在一定互补。最终实现改为外部因果特征高位树配外部特征神经先验，权重在验证集锁定为 0.70/0.30，测试新发命中从 639 次提高到 698/993（召回 70.29\%，新发 AP 0.481，高位精确率 17.93\%，较 Fusion 的召回提升 5.94 个百分点，95\% 置信区间 $[+3.76,+8.08]$ 个百分点），逐小时在线命中 649/993（65.36\%，评估集秩归一化口径）。
+
+不同工作点在首次越线覆盖与持续高位覆盖之间各有权衡，实际部署可按图~\ref{fig:trade}(a) 的权衡关系，结合漏报首次越线、漏掉持续高位与无效调度三类业务的相对成本选择工作点。
+
+\begin{thebibliography}{19}\linespread{1.06}\small\raggedright\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\bibitem{urban} Li H, Qu H, Tan X, et al. UrbanEV: an open benchmark dataset for urban electric vehicle charging demand prediction[J]. Scientific Data, 2025, 12: 523. \href{https://doi.org/10.1038/s41597-025-04874-4}{doi:10.1038/s41597-025-04874-4}.
+\bibitem{repo} Intelligent Systems Lab. UrbanEV author repository: hourly zone-level data and field definitions[EB/OL]. [2026-12-21]. \href{https://github.com/IntelligentSystemsLab/UrbanEV/tree/44f2aa0c8d89f192bce00bafb0def74a21b39c68/data}{GitHub 固定版本}.
+\bibitem{dryad} Li H, Qu H, Tan X, et al. UrbanEV dataset and file descriptions[DB/OL]. Dryad. [2026-12-21]. \href{https://doi.org/10.5061/dryad.np5hqc04z}{doi:10.5061/dryad.np5hqc04z}.
+\bibitem{bi2016} Bi R, Xiao J, Viswanathan V, et al. Influence of charging behaviour given charging station placement at existing petrol stations and residential car park locations in Singapore[J]. Procedia Computer Science, 2016, 80: 335--344. \href{https://doi.org/10.1016/j.procs.2016.05.347}{doi:10.1016/j.procs.2016.05.347}.
+\bibitem{bernard2026} Bernard L, Hackett A, Metcalfe R D, et al. The impact of dynamic prices on electric vehicle public charging demand: evidence from a natural field experiment[R]. New York: Columbia University, Center for Environmental Economics and Policy, 2026. \href{https://ceep.columbia.edu/sites/default/files/content/papers/n41.pdf}{Working Paper 41}.
+\bibitem{rf} Breiman L. Random forests[J]. Machine Learning, 2001, 45(1): 5--32. \href{https://doi.org/10.1023/A:1010933404324}{doi:10.1023/A:1010933404324}.
+\bibitem{lgb} Ke G, Meng Q, Finley T, et al. LightGBM: a highly efficient gradient boosting decision tree[C]//Advances in Neural Information Processing Systems 30. 2017. \href{https://papers.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}{NeurIPS}.
+\bibitem{dlinear} Zeng A, Chen M, Zhang L, et al. Are transformers effective for time series forecasting?[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2023, 37(9). \href{https://doi.org/10.1609/aaai.v37i9.26317}{doi:10.1609/aaai.v37i9.26317}；\href{https://github.com/cure-lab/LTSF-Linear/tree/0c113668a3b88c4c4ee586b8c5ec3e539c4de5a6}{代码}.
+\bibitem{informer} Zhou H, Zhang S, Peng J, et al. Informer: beyond efficient transformer for long sequence time-series forecasting[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2021, 35(12). \href{https://doi.org/10.1609/aaai.v35i12.17325}{doi:10.1609/aaai.v35i12.17325}；\href{https://github.com/zhouhaoyi/Informer2020/tree/29f2a739226a509202a092b464163da81fa74960}{代码}.
+\bibitem{patch} Nie Y, Nguyen N H, Sinthong P, et al. A time series is worth 64 words: long-term forecasting with transformers[C]//International Conference on Learning Representations. 2023. \href{https://openreview.net/forum?id=Jbdc0vTOcol}{OpenReview}；\href{https://github.com/yuqinie98/PatchTST/tree/204c21efe0b39603ad6e2ca640ef5896646ab1a9}{代码}.
+\bibitem{timemixer} Wang S, Wu H, Shi X, et al. TimeMixer: decomposable multiscale mixing for time series forecasting[C]//International Conference on Learning Representations. 2024. \href{https://proceedings.iclr.cc/paper_files/paper/2024/hash/a7ac8a21e5a27e7ab31a5f42a0117bdb-Abstract-Conference.html}{ICLR}；\href{https://github.com/kwuking/TimeMixer/tree/e24610583b36fdd8c76cc17a8df4e65759a5f460}{代码}.
+\bibitem{itrans} Liu Y, Hu T, Zhang H, et al. iTransformer: inverted transformers are effective for time series forecasting[C]//International Conference on Learning Representations. 2024. \href{https://proceedings.iclr.cc/paper_files/paper/2024/hash/2ea18fdc667e0ef2ad82b2b4d65147ad-Abstract-Conference.html}{ICLR}；\href{https://github.com/thuml/iTransformer/tree/c2426e68ca13f74aaec08045c5c724d8ad328124}{代码}.
+\bibitem{xpatch} Stitsyuk A, Choi J. xPatch: dual-stream time series forecasting with exponential seasonal-trend decomposition[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2025, 39(19): 20601--20609. \href{https://doi.org/10.1609/aaai.v39i19.34270}{doi:10.1609/aaai.v39i19.34270}.
+\bibitem{xcode} Stitsyuk A, Choi J. xPatch official implementation: network layers[EB/OL]. [2026-12-21]. \href{https://github.com/stitsyuk/xPatch/blob/main/layers/network.py}{GitHub}.
+\bibitem{timer} Liu Y, Zhang H, Li C, et al. Timer: generative pre-trained transformers are large time series models[C]//Proceedings of the 41st International Conference on Machine Learning. 2024. \href{https://proceedings.mlr.press/v235/liu24cb.html}{PMLR}；\href{https://github.com/thuml/Large-Time-Series-Model/tree/1ff8d1afc073182e6d46022069ff32470ab47945/scripts}{代码}.
+\bibitem{deephit} Lee C, Zame W R, Yoon J, et al. DeepHit: a deep learning approach to survival analysis with competing risks[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2018, 32(1). \href{https://doi.org/10.1609/aaai.v32i1.11842}{doi:10.1609/aaai.v32i1.11842}.
+\bibitem{tcn} Bai S, Kolter J Z, Koltun V. An empirical evaluation of generic convolutional and recurrent networks for sequence modeling[EB/OL]. arXiv:1803.01271, 2018. \href{https://arxiv.org/abs/1803.01271}{arXiv}.
+\bibitem{timerecipe} AdityaLab. TimeRecipe: meta-learned forecasting recipe selection[C]//International Conference on Learning Representations. 2026. \href{https://openreview.net/forum?id=CsoR8ztROC}{OpenReview}；\href{https://github.com/AdityaLab/TimeRecipe/tree/0c8a8db9e2d38b5f68e3a78f199b65f5cdfffeb5}{代码}.
+\bibitem{mirror} Intelligent Systems Lab. UrbanEV public files including raw station-level five-minute records[EB/OL]. [2026-12-21]. \href{https://drive.google.com/drive/folders/1VUgdb8uNgmtvO93BHBK_OrSxjndrF-48}{公开数据镜像}.
+\end{thebibliography}
+\end{document}

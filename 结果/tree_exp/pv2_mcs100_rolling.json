@@ -1,0 +1,107 @@
+{
+  "name": "pv2_mcs100",
+  "split": "rolling",
+  "groups": [
+    "base",
+    "price",
+    "vol_dur2"
+  ],
+  "n_features": 81,
+  "n_train": 356400,
+  "n_val": 198000,
+  "params": {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 100,
+    "reg_lambda": 1.0,
+    "reg_alpha": 0.0,
+    "colsample_bytree": 1.0,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "max_depth": -1,
+    "scale_pos_weight": 1.0,
+    "random_state": 17,
+    "n_jobs": 3,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true
+  },
+  "fit_seconds": 36.312999999994645,
+  "total_seconds": 41.985000000015134,
+  "metrics": {
+    "alerts": 1980,
+    "tp": 546,
+    "fp": 1434,
+    "hits": 528,
+    "onsets": 1197,
+    "precision": 0.27575757575757576,
+    "recall": 0.17371937639198218,
+    "onset_recall": 0.44110275689223055,
+    "ap": 0.17846023965160204,
+    "onset_ap": 0.3647477095804485,
+    "fp_zone_day": 0.17381818181818182
+  },
+  "top_features": [
+    {
+      "feature": "zone_hour_risk",
+      "gain": 57031.498472869396
+    },
+    {
+      "feature": "zone_risk",
+      "gain": 23817.354673087597
+    },
+    {
+      "feature": "current",
+      "gain": 15715.608736276627
+    },
+    {
+      "feature": "zone_weekhour_risk",
+      "gain": 11408.818271577358
+    },
+    {
+      "feature": "max168",
+      "gain": 10537.472539305687
+    },
+    {
+      "feature": "v2_d_per_cap",
+      "gain": 9507.779711395502
+    },
+    {
+      "feature": "city_daymean",
+      "gain": 8540.160027742386
+    },
+    {
+      "feature": "city_mean",
+      "gain": 7791.683070957661
+    },
+    {
+      "feature": "recent_onsets",
+      "gain": 6042.661419630051
+    },
+    {
+      "feature": "since_last_onset",
+      "gain": 4750.307896673679
+    },
+    {
+      "feature": "city_change",
+      "gain": 3622.9165987968445
+    },
+    {
+      "feature": "v2_v_diff1",
+      "gain": 3335.100793659687
+    },
+    {
+      "feature": "std168",
+      "gain": 3250.3663051128387
+    },
+    {
+      "feature": "hour_cos",
+      "gain": 3198.397607922554
+    },
+    {
+      "feature": "hour_integer",
+      "gain": 3092.783628344536
+    }
+  ]
+}

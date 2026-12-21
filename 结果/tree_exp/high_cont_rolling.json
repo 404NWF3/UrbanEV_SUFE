@@ -1,0 +1,108 @@
+{
+  "name": "high_cont",
+  "split": "rolling",
+  "groups": [
+    "base",
+    "price",
+    "vol_dur2"
+  ],
+  "n_features": 81,
+  "n_train": 356400,
+  "n_val": 198000,
+  "params": {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 60,
+    "reg_lambda": 1.0,
+    "reg_alpha": 0.0,
+    "colsample_bytree": 1.0,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "max_depth": -1,
+    "random_state": 17,
+    "n_jobs": 6,
+    "verbosity": -1,
+    "deterministic": true,
+    "force_col_wise": true,
+    "extra_trees": false,
+    "scale_pos_weight": 1.0
+  },
+  "fit_seconds": 3.3910000000032596,
+  "total_seconds": 8.687999999994645,
+  "metrics": {
+    "alerts": 1980,
+    "tp": 1482,
+    "fp": 498,
+    "hits": 141,
+    "onsets": 1197,
+    "precision": 0.7484848484848485,
+    "recall": 0.4715240216353802,
+    "onset_recall": 0.11779448621553884,
+    "ap": 0.5668456620145632,
+    "onset_ap": 0.0978236038497898,
+    "fp_zone_day": 0.06036363636363636
+  },
+  "top_features": [
+    {
+      "feature": "std3",
+      "gain": 17466.003633379936
+    },
+    {
+      "feature": "v2_d_per_cap",
+      "gain": 7978.29461376369
+    },
+    {
+      "feature": "v2_v_diff1",
+      "gain": 5109.415155351162
+    },
+    {
+      "feature": "v2_d_diff1",
+      "gain": 3380.6687318235636
+    },
+    {
+      "feature": "day",
+      "gain": 2928.634198114276
+    },
+    {
+      "feature": "mean24",
+      "gain": 1774.8914582058787
+    },
+    {
+      "feature": "city_change",
+      "gain": 1531.9969113767147
+    },
+    {
+      "feature": "v2_logv_lag6",
+      "gain": 1216.1964569091797
+    },
+    {
+      "feature": "rate_lag3d",
+      "gain": 1204.5238843411207
+    },
+    {
+      "feature": "two_days",
+      "gain": 1194.8566840440035
+    },
+    {
+      "feature": "v2_v_ratio24",
+      "gain": 1189.0172312259674
+    },
+    {
+      "feature": "city_mean",
+      "gain": 1145.3420313745737
+    },
+    {
+      "feature": "zone_hour_risk",
+      "gain": 1053.6594427004457
+    },
+    {
+      "feature": "ep_vs_city",
+      "gain": 975.7431588284671
+    },
+    {
+      "feature": "rate_lag4d",
+      "gain": 958.3113648090512
+    }
+  ]
+}

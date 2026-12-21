@@ -1,0 +1,96 @@
+{
+  "name": "all_ext",
+  "split": "rolling",
+  "groups": [
+    "base",
+    "network",
+    "poi",
+    "price",
+    "vol_dur",
+    "weather"
+  ],
+  "n_features": 99,
+  "n_train": 356400,
+  "n_val": 198000,
+  "trees": 160,
+  "leaves": 31,
+  "lr": 0.07,
+  "seed": 17,
+  "fit_seconds": 15.875,
+  "total_seconds": 22.26600000000326,
+  "metrics": {
+    "alerts": 1980,
+    "tp": 520,
+    "fp": 1460,
+    "hits": 509,
+    "onsets": 1197,
+    "precision": 0.26262626262626265,
+    "recall": 0.16544702513522114,
+    "onset_recall": 0.4252297410192147,
+    "ap": 0.16623809599976722,
+    "onset_ap": 0.33023059643175734,
+    "fp_zone_day": 0.17696969696969697
+  },
+  "top_features": [
+    {
+      "feature": "zone_hour_risk",
+      "gain": 34236.4115087986
+    },
+    {
+      "feature": "zone_risk",
+      "gain": 17484.550486803055
+    },
+    {
+      "feature": "current",
+      "gain": 12749.033698678017
+    },
+    {
+      "feature": "zone_weekhour_risk",
+      "gain": 12459.61116695404
+    },
+    {
+      "feature": "max168",
+      "gain": 8635.598859786987
+    },
+    {
+      "feature": "city_daymean",
+      "gain": 4706.679238200188
+    },
+    {
+      "feature": "dur_lag1",
+      "gain": 3575.8914115428925
+    },
+    {
+      "feature": "since_last_onset",
+      "gain": 2997.3286221027374
+    },
+    {
+      "feature": "wa_T",
+      "gain": 2701.0969982147217
+    },
+    {
+      "feature": "dow_sin",
+      "gain": 2600.978784561157
+    },
+    {
+      "feature": "city_mean",
+      "gain": 2480.2524631023407
+    },
+    {
+      "feature": "dur_diff1",
+      "gain": 2377.740978717804
+    },
+    {
+      "feature": "recent_onsets",
+      "gain": 2218.4977917671204
+    },
+    {
+      "feature": "hour_cos",
+      "gain": 2103.2857756614685
+    },
+    {
+      "feature": "vol_ratio24",
+      "gain": 1529.9499534368515
+    }
+  ]
+}

@@ -96,7 +96,7 @@ class MultiView(nn.Module):
                  neigh_dim=48, aux_onset=False, prior_dim=5, local_ctx=False,
                  use_conv=False, main_onset=False, use_tab=False, tab_dim=30,
                  use_sys=False, sys_dim=16, abrupt_boost=1.0, hard_k=0, hard_weight=1.0,
-                 use_gru=False):
+                 use_gru=False, prior_hidden=16):
         super().__init__()
         self.use_time, self.use_neigh, self.use_prior = use_time, use_neigh, use_prior
         self.aux_weight = aux_weight
@@ -134,7 +134,7 @@ class MultiView(nn.Module):
             self.neigh_head = SmallBranch(neigh_dim)
             self.names.append("neigh"); n += 1
         if use_prior:
-            self.prior_head = SmallBranch(prior_dim, zero_last=True)
+            self.prior_head = SmallBranch(prior_dim, hidden=prior_hidden, zero_last=True)
             self.names.append("prior"); n += 1
         self.weights = nn.Parameter(torch.zeros(n))
         self.bias = nn.Parameter(torch.zeros(()))

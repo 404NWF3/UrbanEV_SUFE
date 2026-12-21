@@ -1,0 +1,35 @@
+[
+  {
+    "split": "rolling",
+    "lam": 1.2,
+    "hits": 212.0,
+    "onsets": 834.0,
+    "onset_recall": 0.2541966426858513,
+    "onset_ap": 0.41659305096148097,
+    "precision": 0.9057971014492754,
+    "fp": 143.0,
+    "onset_precision": 0.13965744400527008
+  },
+  {
+    "split": "val",
+    "lam": 1.2,
+    "hits": 239.0,
+    "onsets": 1060.0,
+    "onset_recall": 0.22547169811320755,
+    "onset_ap": 0.39447308814172904,
+    "precision": 0.9433040078201369,
+    "fp": 116.0,
+    "onset_precision": 0.11681329423264906
+  },
+  {
+    "split": "test",
+    "lam": 1.2,
+    "hits": 353.0,
+    "onsets": 993.0,
+    "onset_recall": 0.3554884189325277,
+    "onset_ap": 0.4926701294168819,
+    "precision": 0.9239856189008732,
+    "fp": 296.0,
+    "onset_precision": 0.0906522855675398
+  }
+]
