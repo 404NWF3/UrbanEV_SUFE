@@ -210,7 +210,7 @@ def run():
     sample()
     buf=A/'replay/runs'
     if not (buf/'neural_final_latest_test.npy').exists():
-        subprocess.run([sys.executable,str(ROOT/'实验/run.py'),'--out',str(buf.parent)],check=True)
+        subprocess.run([sys.executable,str(ROOT/'实验/run_adr019.py'),'--out',str(buf.parent)],check=True)
     rows=[]; ms={}
     for split,ids in [('val',val),('test',test)]:
         mat=[]

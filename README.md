@@ -1,75 +1,56 @@
 # UrbanEV · 从高位状态预测到首次越线预警
 
-[论文 PDF](UrbanEV_论文草稿.pdf) · [LaTeX 源码](UrbanEV_论文草稿.tex) · [为什么 S 准而 E 难](S与E预测差异分析.md) · [队友的实验决策记录](ADR.md)
+[论文 PDF](output/pdf/首次越线预警.pdf) · [LaTeX 源稿](output/pdf/首次越线预警.tex) · [源稿与图表](output/首次越线预警_源稿与图表.zip) · [核验说明](output/pdf/核验说明.md) · [实验决策](ADR.md)
 
-一个区域已经高位，下一小时仍高位，计作一次正确的状态预测 **S**。只有从正常转为高位，才计作需要提前提醒的新发 **E**。测试期的高位样本中有 84.6% 来自延续。固定每日 66 条预警，常规 LightGBM 的高位精确率为 94.89%，却只命中 22 次新发。沿用分数，排除当前已高位的区域，命中数升至 552 次。
+深圳 275 个区域，每小时提前一步预测不可用率由低于 80% 转为不低于 80% 的事件。测试期为 2023 年 1 至 2 月，每天 66 条预警，共 993 次新发。全域名单容易反复选中已经高位的区域。固定抽样 LightGBM 的分数，仅排除前态高位区域，就能从 22 次命中提高到 552 次。[问题诊断](S与E预测差异分析.md)
 
-**论文只提出 ADR-019 多视图神经排序集成。** 列表排序组占 50%，卷积组占 25%，四路基础预测合计占 25%。各路先平均三个随机种子的分数，再门控、取排名分位，最后加权生成一份每日名单。
+## 主模型与对照
 
-| 评估期 | 命中 / 新发总数 | 新发召回率 | 新发精确率 | 新发 AP |
-|---|---:|---:|---:|---:|
-| 2022 年 12 月验证 | 489 / 1,060 | 46.13% | 23.90% | 0.2921 |
-| 2023 年 1—2 月测试 | **632 / 993** | **63.65%** | **16.23%** | **0.3604** |
+保留 ADR-024 的树与序列架构。两端各自对种子 17、29、43 求均值，再按 12 月参考分布转换为分位。对当前正常的候选，以 70% 高位 LightGBM 和 30% 多视图序列网络排序。
 
-分位在整个评估期内计算，每日再统一截断。以上是离线回测。测试期在先前研究中已被查看。与全量增强树相比净增 13 次，七日块配对重采样的召回率差 95% 区间为 −2.19 至 +3.85 个百分点，尚不足以认定优势稳定。
+| 方法 | 12 月校准期日榜 | 测试日榜 | 召回率 | 新发 AP | 测试逐小时 |
+|---|---:|---:|---:|---:|---:|
+| 六路神经集成 | 489 | 629 | 63.34% | 0.3596 | 598 |
+| 高位树，50 项基础统计 | 450 | 616 | 62.03% | 0.3564 | 578 |
+| 高位树，加入充电量与时长 | 536 | 684 | 68.88% | 0.4821 | 648 |
+| 高位树，再加滞后价格 | 539 | 693 | 69.79% | 0.4824 | 649 |
+| 序列网络 | 511 | 667 | 67.17% | 0.4164 | 624 |
+| **树与序列融合** | **537** | **696** | **70.09%** | **0.4803** | **645** |
 
-## 论文与实验的对应关系
+[完整指标](output/pdf/evidence/fusion/metrics.csv) · [配对比较](output/pdf/evidence/fusion/pairs.csv) · [逐事件结果](output/pdf/evidence/fusion/events.csv) · [候选分解](output/pdf/evidence/fusion/test_top67.csv)
 
-| 研究问题 | 代码 | 可核对的结果 |
-|---|---|---|
-| 持续高位为什么容易预测 | [数据与时间切分](实验/data.py) · [自相关与转移](实验/explore.py) | [样本构成](结果/分析/split_eda.csv) · [分箱风险](结果/分析/transition_by_level.csv) |
-| 同一组分数为何漏掉新发 | [基准入口](实验/基准/run.py) · [评分规则](实验/metrics.py) | [全域名单](结果/基准/test_metrics.csv) · [门控后](结果/基准/normal_only_policy.csv) · [调参](结果/基准/tuning/调参报告.md) |
-| 排除已高位的区域后还有哪些漏检 | [错误诊断](实验/neural_head/error_diag.py) · [空间诊断](实验/neural_head/spatial_diag.py) | [12 月漏检](结果/neural_head/diagnostics/val_hit_miss_summary.csv) · [排名分布](结果/neural_head/diagnostics/val_miss_rank_buckets.csv) |
-| 如何形成并解释一份名单 | [论文复现入口](实验/run.py) · [网络](实验/neural_head/heads.py) · [训练](实验/neural_head/train_head.py) · [ADR-019 加权](实验/neural_head/final_ensemble_latest.py) | [队友原始结果](结果/neural_head/final_ensemble_latest.json) · [截断案例](结果/ADR019/cutoff_example.csv) · [逐日比较](结果/ADR019/paired_days.csv) |
+日榜在全天 6,600 个候选中取前 66，仅供离线分析。逐小时回放按 2、3、3、3 循环分配名额，只读取当刻和历史分数。融合相对同口径六路神经集成多命中 67 和 47 次，相对 81 项高位树分别为 +3 和 −4 次。两种派单规则下相对高位树的召回差区间均覆盖零。
 
-## 复现
+## 从权重复现论文
 
-仓库已含数据和权重。以下命令在项目根目录运行，使用 uv、Python 3.12、CPU 与[固定依赖](实验/requirements.txt)。
+在项目根目录使用 Python 3.12。主入口会载入本地权重，重新生成两端的预测，复算六路神经对照、四组树实验、逐日与逐小时名单、七日循环块配对区间和阈值敏感性。默认结果写到临时目录，以下示例指定一个新目录。
 
 ```bash
 uv venv --python 3.12 .venv
 source .venv/bin/activate
 uv pip install -r 实验/requirements.txt
-python 实验/run.py
+python 实验/test_time_boundary.py -v
+python 实验/run.py --out .venv/replay
+python output/pdf/code/tables.py
 ```
 
-默认入口加载[本次按队友配置重训的六个权重](结果/ADR019/checkpoints.csv)和[旧四路归档分数](结果/improve20/scores/)，调用队友原始加权代码。程序核对每日 66 条、入选资格、各项分数之和及归档命中数，打印临时结果目录。可用 `--out` 指定空目录，查看逐条贡献、逐日配对和漏检统计。原始训练缓存未随 PR 提交，直接运行队友目录下的评分脚本会依赖本地缓存，部分还会改写原始汇总。
+[主模型权重](结果/ADR024/lag/)含 12 份 LightGBM 原生模型和三份序列网络权重。复现主表无需训练缓存。macOS 下将树端推理放在单线程子进程内，避免多套 OpenMP 运行时冲突。跨平台浮点误差可能影响并列或接近截断线的排序。
+
+从头训练时，使用空目录保留新结果。以下两步采用相同的训练时点和架构。
 
 ```bash
-python 实验/基准/run.py
-python 实验/explore.py
-python 实验/make_paper_figures.py
-latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=.venv/tex UrbanEV_论文草稿.tex
+python 实验/refit.py --out .venv/refit
+python 实验/run.py --weights .venv/refit --out .venv/retrained
 ```
 
-基准入口在独立目录重跑周期、表格、轻量神经网络、全量树基准与整点重建检查。仅复核全量树可加 `--trees-only`。探索与绘图脚本分别刷新 `结果/分析/` 和 `图表/`。绘图需系统有中文字体。编译后的文稿在 `.venv/tex/`，根目录保留已检查的版本。
+## 时间边界与历史实验
 
-<details>
-<summary>从训练开始复现 ADR-019</summary>
+- 网络的 21 项外部特征按相应训练段拟合标准化参数，正式训练至 11 月末，滚动训练至 10 月末。忽略旧版全期缓存。充电量、时长、电价、服务费均相对目标小时至少滞后一期。
+- 12 月用于选轮和分位校准。测试期没有参与标准化、分位拟合或本轮调权。前期实验已多次查看测试结果，需要新时段验证。五分钟占用记录的共同样本覆盖测试行的 47.82%，公开表没有给出实时上传延迟。
+- 提交 `c7ce45d` 保留队友 `ee21ec8` 的原始实验快照，含 [外部数据](数据/extra/)、[树实验及权重](结果/tree_exp/)、[神经实验](结果/neural_head/)和 ADR-021 至 ADR-029。90% 整体精确率约束属于独立实验。旧训练和评分脚本可能改写旧汇总，部分依赖原提交未提供的运行缓存。
+- 旧神经主模型由 `python 实验/run_adr019.py` 复现。其历史日榜命中 632 次。新旧两种原始融合都使用评估期的分数分布。旧版 698 次还使用了全期外部标准化和目标小时价格。历史实验只作诊断，见 [敏感性对照](结果/ADR024/sensitivity.csv)。`python 实验/tree_exp/audit_archive.py` 用单独补训的诊断权重复算该文件。
+- [基准复核](结果/基准/replay_comparison.csv)保留 26 组原始与复跑差异。论文沿用基准归档值，未将其当作新模型的重训结果。数据来自 [UrbanEV 固定版本](https://github.com/IntelligentSystemsLab/UrbanEV/tree/44f2aa0c8d89f192bce00bafb0def74a21b39c68/data)。
 
-以下训练命令使用队友原始入口，文件写入 Git 忽略的 `结果/neural_head/runs/`。已有同名缓存时会覆盖，请保留所需的本地副本。
+## 论文与图表
 
-```bash
-for seed in 17 29 43; do
-  python 实验/neural_head/train_head.py --variant custom --time 1 --prior 1 --aux-onset --name lw02_ao --prior-version v1 --listwise-weight 0.2 --seed "$seed"
-  python 实验/neural_head/train_head.py --variant custom --time 1 --prior 1 --aux-onset --name conv_ao --prior-version v2 --conv-head --seed "$seed"
-done
-python 实验/run.py --weights 结果/neural_head/runs
-```
-
-旧四路可以从归档权重重新打分。下列命令中的输出路径需尚未创建。为第一条命令增加 `--train` 可重训四路。第二条命令会逐项报告与归档的差异。
-
-```bash
-python 实验/improve20/driver.py --out .venv/four
-python 实验/run.py --scores .venv/four/scores --compare
-```
-
-</details>
-
-## 分支范围与复核记录
-
-- 本分支从 `858075f` 建立。PR #2 的 [ADR](ADR.md)、[15 个脚本](实验/neural_head/)和 [40 个结果文件](结果/neural_head/)按原路径保留。早期滚动结果中 2,257 次为 11—12 月合计，修正见 ADR-015，11 月单月为 1,197 次。不要把旧版 rolling 诊断当作独立的 11 月证据。
-- `improve20` 沿用原路径以兼容队友的导入与文件读取，仅保留共享编码器、先验和 ADR-019 所需的 D00-gate、D04、D07、D13。原搜索、集群脚本和其他模型的权重仍在上述历史提交中。六种常规时序回归仅保留[18 次历史训练汇总](结果/基准/frontier_test_metrics.csv)。
-- 按默认入口复算，三组组件和最终集成的命中数均与归档相同，AP 的微小浮点差异不影响论文精度。改用 CPU 从旧权重重算四路时，四路均值单独排验证榜为 457 次，归档为 458 次，最终集成仍为 489 和 632 次。
-- [基准复跑对照](结果/基准/replay_comparison.csv)列出原表与本机的 26 组结果。xPatch 的全域命中由 40 变为 52、门控后由 403 变为 410。随机森林的门控命中由 529 变为 528，部分 AP 和精确率也有差异。论文表格保留原始基准口径，xPatch 不用于主结论。
-- 小时计数与站点容量来自 [UrbanEV 固定版本](https://github.com/IntelligentSystemsLab/UrbanEV/tree/44f2aa0c8d89f192bce00bafb0def74a21b39c68/data)。[五分钟重建来源](结果/基准/causal_source.json)仅用于数据口径检查。
+运行 `python output/pdf/code/tables.py` 核对四张表。重新出图需安装 PyMuPDF、可用中文字体和仓库中的图表检查脚本。在 `output/pdf` 下执行 `latexmk -xelatex -interaction=nonstopmode -halt-on-error 首次越线预警.tex` 即可编译。修改后的图表使用 `output/pdf/figures`，根目录的图表为前期研究留档。

@@ -117,42 +117,50 @@ def two():
     guide(b,[square(ORANGE,'低位突升'),square(PALE,'其他新发')])
     write(f,2)
 def three():
-    f,a,b=frame(['各路排名分位的权重','第 66 名相对第 67 名的得分差'],h=53,left=25,right=5,gap=11,top=10,bottom=12)
-    names=['列表排序','卷积增强','高位分类','转移双头','卷积修正','分层先验']
-    c=read('cutoff').set_index('rank')
-    diff=(c.loc[66].iloc[-6:].astype(float)-c.loc[67].iloc[-6:].astype(float)).values*1e4
-    y=np.arange(6)[::-1]
-    a.barh(y,[50,25,6.25,6.25,6.25,6.25],height=.53,color=[BLUE,BLUE,PALE,PALE,PALE,PALE])
-    a.set_yticks(y,names)
-    a.set(xlim=(0,52),xticks=[0,10,20,30,40,50],xlabel='分位权重（%）')
+    f,a,b=frame(['高位树的特征增量','最后一个名额的分差'],h=55,left=22,right=5,gap=23,top=10,bottom=12)
+    table=read('fusion/metrics')
+    m=table[(table.split=='test') & ~table.hourly].set_index('model')
+    hits=m.loc[['base','load','high'],'hits'].to_numpy()
+    y=np.arange(3)[::-1]
+    a.set_yticks(y,['基础统计','加充电负荷','再加价格'])
+    a.grid(False)
+    a.hlines(y,550,hits,lw=1.4,color=PALE)
+    a.scatter(hits,y,color=BLUE,s=22,zorder=4)
+    for i,v in zip(y,hits): a.text(v+6,i,str(v),ha='left',va='center',size=8)
+    a.set(xlim=(550,735),xticks=[550,600,650,700],xlabel='测试期新发命中数（次）')
+    c=read('fusion/test_top67').iloc[65:67]
+    diff=(c.iloc[0][['tree_part','neural_part','score']]-c.iloc[1][['tree_part','neural_part','score']]).astype(float).values*1e4
     b.axvline(0,lw=.72,c=GREY)
-    b.barh(y,diff,height=.53,color=[TEAL if x>0 else ORANGE for x in diff])
-    b.set(yticks=[],xlim=(-19,16),xticks=[-15,-10,-5,0,5,10,15],xlabel='加权分位差（万分之一）')
-    for ax in [a,b]: ax.set_ylim(-.55,5.55)
+    b.barh(y,diff,height=.48,color=[TEAL if x>0 else ORANGE for x in diff])
+    b.set_yticks(y,['树端','序列端','合计'])
+    lim=max(abs(diff))
+    b.set(xlim=(-lim*1.05,lim*1.05),xlabel='第 66 名减第 67 名（万分之一）')
+    for ax in [a,b]: ax.set_ylim(-.55,2.55)
     write(f,3)
+
+
 def four():
-    f,a,b=frame(['相对增强树的累计净命中','相对各对照的新发召回率差'],h=56,left=12,gap=27,right=5,top=10,bottom=12)
-    d=read('daily')
-    gap=(d.ensemble-d['GB-Eplus']).cumsum()
+    f,a,b=frame(['相对六路神经集成的累计净命中','相对各对照的新发召回率差'],h=59,left=12,gap=29,right=5,top=15,bottom=12)
+    d=read('fusion/daily')
     a.grid(False)
     a.grid(axis='y',lw=.5,color=GRID)
     a.axhline(0,lw=.7,c=GREY)
     a.axvline(31.5,lw=.75,c=GREY,ls='--')
-    a.step(np.arange(1,60),gap,where='post',lw=1.35,color=TEAL)
-    a.scatter([31,59],gap.iloc[[30,58]],s=20,color=TEAL,zorder=4)
+    for suffix,c in [('',TEAL),('_hourly',BLUE)]:
+        gap=(d['fusion'+suffix]-d['old'+suffix]).cumsum()
+        a.step(np.arange(1,60),gap,where='post',lw=1.35,color=c)
+    guide(a,[Line2D([],[],c=TEAL,lw=1.5,label='离线日榜'),Line2D([],[],c=BLUE,lw=1.5,label='逐小时回放')])
     a.set_xticks([1,16,32,46,59],['1/1','1/16','2/1','2/15','2/28'])
     a.set(xlim=(0,60),xlabel='测试日期（月 / 日）')
-    ylo=int(np.floor(min(0,gap.min())/5)*5)
-    yhi=int(np.ceil(gap.max()/5)*5)
-    a.set(ylim=(ylo-1,yhi+1),yticks=np.arange(ylo,yhi+1,5))
-    t=read('intervals').set_index('label').loc[['D00-gate','D04','D07','D13','GB-Eplus','hybrid']]
+    t=read('fusion/pairs').set_index('ref').loc[['old','neural','high','old_hourly','neural_hourly','high_hourly']]
     y=np.arange(6)[::-1]
     b.axvline(0,color=GREY,ls='--',lw=.7,zorder=1)
     for i,row in zip(y,t.itertuples()):
         b.errorbar(row.pp,i,xerr=[[row.pp-row.lo],[row.hi-row.pp]],fmt='o',ms=4.0,
-                   c=BLUE if i>=2 else TEAL,elinewidth=1.05,capsize=2,capthick=.85)
-    b.set_yticks(y,['高位分类','转移双头','卷积修正','分层先验','增强树','树与神经融合'])
-    b.set(xlim=(-4.3,12.5),xticks=[-4,0,4,8,12],ylim=(-.65,5.65),xlabel='本文模型减去对照（百分点）')
+                   c=TEAL if i>=3 else BLUE,elinewidth=1.05,capsize=2,capthick=.85)
+    b.set_yticks(y,['六路神经集成','序列端','高位树']*2)
+    guide(b,[dot(TEAL,'离线日榜'),dot(BLUE,'逐小时回放')])
+    b.set(ylim=(-.65,5.65),xlabel='本文模型减去对照（百分点）')
     write(f,4)
 if __name__=='__main__':
     for fn in (one,two,three,four):
