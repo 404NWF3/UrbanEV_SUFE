@@ -1,0 +1,109 @@
+{
+  "skills": {
+    "nature-academic-search": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "ab21680159324d59f8ab83cc52c34a2a3f565c553cab08156bb144b790dea4e6",
+      "installMode": "copy",
+      "skillPath": "skills/nature-academic-search/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-experiment-log": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "715d6269479b7e900725dbe3b294e70dd41fa51df3f1f63e98a70f1c6e7571d0",
+      "installMode": "copy",
+      "skillPath": "skills/nature-experiment-log/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-figure": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "f95e0d5fa878cc01ffa4976cffbdb6f658eb4c4003b0e5a24e396e198e209573",
+      "installMode": "copy",
+      "skillPath": "skills/nature-figure/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-image2ppt": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "63167a29acaee7763be5bd03f520a9a7117a5d4c273e6e90656a08b07a00b5ac",
+      "installMode": "copy",
+      "skillPath": "skills/nature-image2ppt/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-paper-xray": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "2dac68d93f6c15c1093d3aef227a3dedf12e31c1e27739d68953e877e4ef6b28",
+      "installMode": "copy",
+      "skillPath": "skills/nature-paper-xray/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-paper2ppt": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "e227b75b97b97ace6f0e2a143ee377a67620e9ed9685df413218749448a46afa",
+      "installMode": "copy",
+      "skillPath": "skills/nature-paper2ppt/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-paper2word": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "40fd2b8fa71d9a16d9febac4cdde0c38ae588bfa3bbd6a2ea872028a1c6f4f21",
+      "installMode": "copy",
+      "skillPath": "skills/nature-paper2word/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-polishing": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "0d097f7d8f39dfd1cd30cb8ab449519ea6b607ac6f0d21b8641e3ec4d4323d67",
+      "installMode": "copy",
+      "skillPath": "skills/nature-polishing/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-reader": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "982e4fe779af4d2bb370d64e8f9dbb215b989cc26899ce2e7ae7afcaa54be758",
+      "installMode": "copy",
+      "skillPath": "skills/nature-reader/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-shared": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "fc24bdfe7adbc24b82203bfc352e58a9cbb4d28e75f0f0d662ead7ee5d55e6a5",
+      "installMode": "copy",
+      "skillPath": "skills/nature-shared/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-social-science": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "72b23ea03fe22b8c6d856b13edc3a02c6997284e2e54ae502e20ad59ebe8e5a5",
+      "installMode": "copy",
+      "skillPath": "skills/nature-social-science/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "nature-writing": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "ebf251effcc35da9c9417a47807175ad917a7fcf17335f0dbd8ea0e6ed108e00",
+      "installMode": "copy",
+      "skillPath": "skills/nature-writing/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
+    "researchwrite": {
+      "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
+      "computedHash": "3a45d4d2ebfc081b3dc55d1b11ee960f5081181a1ca83eea2891c911bd2fe061",
+      "installMode": "copy",
+      "skillPath": "skills/nature-proposal-writer/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

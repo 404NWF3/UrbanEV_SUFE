@@ -1,0 +1,2 @@
+model,state,n,alerted,alerted_share,mean_score,mean_actual,mean_current,mean_prediction,predict_above
+A_17,onset,993,42,0.0422960725075528,0.63171387,0.8972919169962413,0.5587189633741153,0.6317138671875,0.1137965760322255

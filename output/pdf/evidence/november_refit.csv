@@ -1,0 +1,4 @@
+model,seed,flags,epoch,hits,onset_ap,precision
+lw02_p2,17,--listwise-weight 0.2 --prior-version v2,5,492.0,0.255223986297872,0.24848484848484848
+lwc_ao,17,--listwise-weight 0.2 --prior-version v2 --conv-head,5,487.0,0.2689488321998407,0.24595959595959596
+lg_ao,17,--listwise-weight 0.2 --gru-head,4,483.0,0.2636365577891798,0.24393939393939393

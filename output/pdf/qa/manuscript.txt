@@ -1,0 +1,23 @@
+Table 1: 5 data rows checked
+Table 2: 13 data rows checked
+Table 3: 12 data rows checked
+Table 4: 14 data rows checked
+Citation order and counts checked
+Page 1: body ends 751.3 pt, links 3
+Page 2: body ends 766.1 pt, links 12
+Page 3: body ends 762.0 pt, links 4
+Page 4: body ends 764.6 pt, links 5
+Page 5: body ends 768.5 pt, links 2
+Page 6: body ends 739.2 pt, links 1
+Page 7: body ends 753.6 pt, links 4
+Page 8: body ends 773.0 pt, links 3
+Page 9: body ends 745.2 pt, links 2
+Page 10: body ends 761.3 pt, links 0
+Page 11: body ends 754.8 pt, links 37
+Figure 1: PDF 164.00 mm, raster (3874, 1346), 600 dpi. Alignment, collision and glyph checks passed.
+Figure 2: PDF 164.00 mm, raster (3874, 1417), 600 dpi. Alignment, collision and glyph checks passed.
+Figure 3: PDF 164.00 mm, raster (3874, 1251), 600 dpi. Alignment, collision and glyph checks passed.
+Figure 4: PDF 164.00 mm, raster (3874, 1322), 600 dpi. Alignment, collision and glyph checks passed.
+External URIs: 26. Top-level bookmarks: 8.
+val: 489 onset hits. Two additive decompositions checked on all 2046 alerts.
+test: 632 onset hits. Two additive decompositions checked on all 3894 alerts.
