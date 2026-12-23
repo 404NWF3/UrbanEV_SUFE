@@ -6,23 +6,24 @@ val weighted scores, ranks, eligibility and hits checked
 test weighted scores, ranks, eligibility and hits checked
 Reconciled all 993 events with 59 daily rows and 14 model/policy totals
 Citation order and counts checked
-Page 1: body ends 778.2 pt, links 3
-Page 2: body ends 769.6 pt, links 7
-Page 3: body ends 770.8 pt, links 5
-Page 4: body ends 756.2 pt, links 5
-Page 5: body ends 777.6 pt, links 7
+Page 1: body ends 779.0 pt, links 3
+Page 2: body ends 778.1 pt, links 5
+Page 3: body ends 778.2 pt, links 7
+Page 4: body ends 752.4 pt, links 5
+Page 5: body ends 776.4 pt, links 7
 Page 6: body ends 770.7 pt, links 3
-Page 7: body ends 729.8 pt, links 2
-Page 8: body ends 769.6 pt, links 1
-Page 9: body ends 767.5 pt, links 1
-Page 10: body ends 777.3 pt, links 4
-Page 11: body ends 761.6 pt, links 4
-Page 12: body ends 777.3 pt, links 2
-Page 13: body ends 720.6 pt, links 0
-Page 14: body ends 773.1 pt, links 37
+Page 7: body ends 764.8 pt, links 2
+Page 8: body ends 774.4 pt, links 0
+Page 9: body ends 759.3 pt, links 1
+Page 10: body ends 779.0 pt, links 4
+Page 11: body ends 759.4 pt, links 1
+Page 12: body ends 765.1 pt, links 3
+Page 13: body ends 769.7 pt, links 2
+Page 14: body ends 769.6 pt, links 0
+Page 15: body ends 353.8 pt, links 0
+Page 16: body ends 773.1 pt, links 37
 Figure 1: 164.00 mm, alignment, collision, glyphs and SVG checks passed.
 Figure 2: 164.00 mm, alignment, collision, glyphs and SVG checks passed.
 Figure 3: 164.00 mm, alignment, collision, glyphs and SVG checks passed.
-Figure 4: 164.00 mm, alignment, collision, glyphs and SVG checks passed.
 History-only scaling, input perturbation and hourly ranking tests passed.
 All 7 replay CSVs matched the archived main-model evidence byte for byte.

@@ -1,0 +1,8 @@
+Nature Figure SVG Schematic Audit
+svg: /Users/arctan9/@projects/UrbanEV_SUFE/output/pdf/figures/figmodel.svg
+width: 163.7 mm
+text elements: 48
+text size: 7.20 to 9.00 pt
+[WARN] canvas.width: width 163.7 mm is not 89 mm or 183 mm
+verdict: PASS WITH WARNINGS
+note: overlaps, crossings and outlined text are not detected; inspect the render at final size

@@ -5,3 +5,6 @@ __pycache__/
 
 结果/neural_head/runs/
 结果/neural_head/*.npy
+
+output/pdf/main_deai.tex
+output/pdf/main_deai.pdf

@@ -72,6 +72,14 @@
       "source": "Yuan1z0825/nature-skills",
       "sourceType": "github"
     },
+    "nature-reviewer": {
+      "commit": "bbfb140bf5ce6172eac39a92f705cd187d0402bf",
+      "computedHash": "748742291f650cdcd251c94dc043b1e14b763d82f99737f36416afa1c647e736",
+      "installMode": "copy",
+      "skillPath": "skills/nature-reviewer/SKILL.md",
+      "source": "Yuan1z0825/nature-skills",
+      "sourceType": "github"
+    },
     "nature-shared": {
       "commit": "4924448ea5bead6c0727f2bd28adf98a16cc32b1",
       "computedHash": "fc24bdfe7adbc24b82203bfc352e58a9cbb4d28e75f0f0d662ead7ee5d55e6a5",

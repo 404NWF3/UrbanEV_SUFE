@@ -2,7 +2,7 @@ Nature Figure PDF Text Audit
 pdf: fig2.pdf
 minimum required: 5 pt
 minimum found: 7.4 pt
-text runs: 12
+text runs: 25
 below minimum: 0
 spacing issues: 0
 verdict: PASS

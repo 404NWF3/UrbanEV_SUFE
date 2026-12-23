@@ -126,5 +126,5 @@ for item in m[m.split == "test"].itertuples():
 print("Reconciled all 993 events with 59 daily rows and 14 model/policy totals")
 keys = list(dict.fromkeys(k for seg in re.findall(r"\\cite\{([^}]+)\}", tex) for k in seg.split(",")))
 assert keys == re.findall(r"\\bibitem\{([^}]+)\}", tex) and len(keys) == 22
-assert tex.count("\\graph{") == 4 and tex.count("\\section{") == 7
+assert tex.count("\\graph{") == 3 and tex.count("\\section{") == 7
 print("Citation order and counts checked")

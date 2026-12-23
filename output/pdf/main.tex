@@ -1,0 +1,552 @@
+% !TeX program = xelatex
+\documentclass[UTF8,a4paper,zihao=5,fontset=fandol,scheme=chinese]{ctexart}
+\usepackage[left=20mm,right=20mm,top=19mm,bottom=19mm,headheight=13pt,headsep=6mm,footskip=9mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array,tabularx,graphicx,xcolor,fancyhdr,caption,float}
+\usepackage{fontspec}
+\setmainfont[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]{texgyretermes}
+\setsansfont[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]{texgyreheros}
+\IfFontExistsTF{Songti SC}{\setCJKmainfont[BoldFont=Songti SC Bold,ItalicFont=Kaiti SC]{Songti SC}}{}
+\IfFontExistsTF{Heiti SC}{\setCJKsansfont[UprightFont=* Light,BoldFont=* Medium]{Heiti SC}}{}
+\usepackage[super,square,sort&compress]{natbib}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={城市公共充电设施不可用率的首次越线预警},pdfsubject={基于深圳 UrbanEV 小时面板的实证研究},pdfkeywords={公共充电设施，首次越线，预警名额，排名融合}}
+\definecolor{muted}{HTML}{394E59}
+\definecolor{light}{HTML}{93A5AC}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancyhead[L]{\sffamily\fontsize{8.4bp}{10.5bp}\selectfont\color{muted}城市公共充电设施不可用率的首次越线预警}
+\fancyhead[R]{\sffamily\fontsize{8.4bp}{10.5bp}\selectfont\color{muted}\rightmark}
+\fancyfoot[C]{\fontsize{9.5bp}{12bp}\selectfont\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\fancypagestyle{start}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\fontsize{9.5bp}{12bp}\selectfont\thepage}}
+\newcommand{\bodyfont}{\fontsize{10bp}{15.2bp}\selectfont}
+\newcommand{\smallbody}{\fontsize{8.4bp}{11.8bp}\selectfont}
+\newcommand{\btxt}[1]{{\sffamily\bfseries #1}}
+\newcommand{\itemp}[2]{\par\noindent\hspace*{2em}\btxt{#1}#2\par}
+\newcommand{\subtopic}[1]{\par\addvspace{4bp}\noindent\hspace*{2em}\btxt{#1}\par\nobreak}
+\newcommand{\ind}{\mathbb{I}}
+\newcommand{\AP}{\mathrm{AP}}
+\newcommand{\rmax}{\mathrm{R}_{\max}}
+\newcommand{\spplus}{\operatorname{softplus}}
+\ctexset{
+section={name={,、},number=\chinese{section},format=\centering\sffamily\bfseries\fontsize{13bp}{18bp}\selectfont,beforeskip=9bp,afterskip=5bp,aftername={},afterindent=true},
+subsection={name={（,）},number=\chinese{subsection},format=\sffamily\bfseries\fontsize{10.8bp}{16bp}\selectfont,indent=1em,beforeskip=6bp,afterskip=3bp,aftername={},afterindent=true}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setlength{\intextsep}{6.5bp}
+\setlength{\textfloatsep}{8bp}
+\setlength{\floatsep}{7bp}
+\setlength{\abovedisplayskip}{4.5bp}\setlength{\belowdisplayskip}{4.5bp}
+\setlength{\abovedisplayshortskip}{3bp}\setlength{\belowdisplayshortskip}{3.5bp}
+\setlength{\jot}{2.5pt}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\renewcommand\theequation{\arabic{equation}}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.80}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\DeclareCaptionFont{tcap}{\sffamily\bfseries\fontsize{9.4bp}{13bp}\selectfont}
+\captionsetup{font=tcap,labelsep=quad,skip=3bp,justification=centering}
+\newcommand{\note}[1]{\par\vspace{2bp}\noindent\begin{minipage}{\linewidth}\smallbody\color{muted}#1\end{minipage}\par}
+\newcommand{\graph}[3]{\begin{figure}[htbp]\centering
+\includegraphics[width=0.96\linewidth]{figures/fig#1.pdf}\vspace{-4bp}
+\caption{#2}\label{fig:#1}\note{#3}\end{figure}}
+\newenvironment{tbl}[2]{\begin{table}[htbp]\centering\caption{#1}\label{#2}\fontsize{8.9bp}{11.4bp}\selectfont}{\end{table}}
+\newcommand{\mk}[1]{\textsuperscript{#1}}
+\newcommand{\bref}[2]{\href{#1}{#2}}
+\newcommand{\ddoi}[1]{\href{https://doi.org/#1}{DOI\kern.12em #1}}
+\setlength{\emergencystretch}{1em}
+\linespread{1}
+\raggedbottom
+\begin{document}
+\bodyfont
+\thispagestyle{start}
+\begin{center}
+{\sffamily\bfseries\fontsize{16.5bp}{22bp}\selectfont 城市公共充电设施不可用率的首次越线预警\par}
+\vspace{3bp}
+{\fontsize{11bp}{15.5bp}\selectfont 基于深圳市 275 个区域的实证研究\par}
+\end{center}
+\vspace{4bp}
+\begingroup
+\fontsize{9.4bp}{14.4bp}\selectfont
+\noindent\btxt{摘\quad 要}\quad
+城市公共充电平台每天能够核查和处置的预警数量有限。平台管理者既要判断下一小时哪些区域会处于高占用状态，也要分清哪些区域将首次进入高占用状态，以便提前向驾驶人发出预警，或采取分流等干预措施。本文基于深圳市 275 个区域的公共充电设施小时级面板数据，将公共充电设施不可用率不低于 80\% 定义为“高占用状态”，将不可用率由低于 80\% 升至不低于 80\% 定义为“首次越线”（简称越线）。在每日 66 条名额的离线回测中，在训练集上抽样训练的 LightGBM 预测高占用状态的精确率达 94.89\%，但 993 次首次越线中仅命中 22 次。
+保持分数不变、排榜前先排除当前已高占用的区域，命中数即升至 552 次。为进一步捕捉尚未接近阈值却会突然跃升的区域，本文从历史充电量、累计充电时长与历史价格中提取充电行为特征，融合高占用分类树与多视图序列网络的排名分位确定预警顺序。
+树与序列融合模型在日榜命中 696 次，召回率 70.09\%，越线平均精确率 0.4803。
+对照实验表明，核心增量来自历史充电量与时长；融合在日榜仅比单独使用高占用树多命中 3 次，改为逐小时固定配额回放后两者分别命中 645 次和 649 次。
+因此，平台在选择预警模型时，应优先保障充电量与充电时长数据的及时获取，并结合实际的预警名额分配方式评估模型表现。
+
+\smallskip
+\noindent\btxt{关键词}\quad 公共充电设施\quad 不可用率\quad 首次越线\quad 预警名额\quad 排名融合
+\par\endgroup
+
+\section{引言}
+\subsection{研究背景}
+城市公共充电设施的供需矛盾往往集中在少数区域和高峰时段。对正在寻找充电站的司机而言，如果平台能提前一小时识别可用充电桩即将紧张的区域，就有机会在车辆抵达前通过导航推荐或价格引导实施分流\cite{fan}。
+然而，如果某一区域已经连续数小时处于供给紧张状态，平台虽仍需持续关注该区域的供需变化，但此时再发出预警，已错过提前引导车辆分流的时机。
+借助这种持续性，常规模型能够较为准确地预测下一小时的高占用状态，但也容易将已处于高占用状态的区域排在预警名单前列，从而在预警名额有限的情况下，难以有效识别首次越线事件。
+
+在研究之后我们发现，深圳 UrbanEV 数据\cite{urban,repo}中，公共充电状态具有较强的持续性，同一区域相邻两小时不可用率的一阶自相关系数介于 0.896 至 0.953 之间。借助这种持续性，常规模型即使仅依据当前的占用状态，也能较为准确地判断下一小时是否仍处于高占用状态。
+首次越线意味着原有占用状态发生转变，仅依靠状态的持续性便难以准确预测此类事件。
+
+因此，我们提出了以下两个主要问题：
+
+1、为什么常规模型能够较准确地预测下一小时的高占用状态，却漏掉了大量首次越线事件？占用状态的持续性在多大程度上解释了这一差异？
+
+2、针对漏检的主要原因，如何改进常规模型，使其更准确地识别下一小时将首次越线的区域？
+
+\subsection{主要工作}
+围绕上述问题，本文完成了三方面工作。
+第一，在保持模型预测结果不变的情况下，比较排除当前已处于高占用状态的区域前后，模型对首次越线事件的识别能力。接下来从突升幅度、名额截断与邻区传导三个机制，进一步探索漏检根源。
+第二，引入历史充电量、累计充电时长与充电价格等信息，分别构建基于 LightGBM 的高占用分类树模型和基于 Transformer 与两个多层感知机（MLP）组成的多视图序列网络模型，之后融合两个模型的预测结果，进一步提高了首次越线事件的识别能力。
+第三，通过对照实验，分别考察引入充电行为特征、改变预测目标以及融合不同模型对预测效果的影响，并比较按天和按小时分配预警名额时各模型的表现。
+
+\section{问题建模与数据}
+\subsection{问题定义与评测口径}
+设 $C_z$ 为区域 $z$ 全部充电站的额定充电桩总数，$U_{z,t}$ 为整点 $t$ 记录的忙碌或不可用桩数，区域不可用率定义为 $r_{z,t}=U_{z,t}/C_z$。平台在整点 $t$ 观测到当前状态后，对下一整点 $t+1$ 发出预警。取管理阈值 $\theta=0.8$，定义下一整点的高占用状态 $S$ 与首次越线事件 $E$ 为
+\begin{align}
+ S_{z,t+1}&=\ind\{r_{z,t+1}\geq \theta\},\label{eq:s}\\
+ E_{z,t+1}&=\ind\{r_{z,t}<\theta\ \land\ r_{z,t+1}\geq \theta\}
+           =(1-S_{z,t})S_{z,t+1}.\label{eq:e}
+\end{align}
+由式~\eqref{eq:e} 可知，只有当前处于正常状态（$S_{z,t}=0$，下文称为“前态正常”）的区域，才可能在下一小时首次越线。按前后两个整点的状态，所有区域小时分为四类转移：持续正常（$0\to0$）、首次越线（$0\to1$）、回落（$1\to0$）与持续高占用（$1\to1$）。区域回落后再次跨过阈值另计一次首次越线。
+% 需要说明，高占用状态是管理上设定的预警触发条件，现场排队长度、设备故障与在充车辆数不能仅凭不可用率单独判定。
+
+设 $d$ 为目标小时所在日期，$\mathcal I_d$ 为当日全部 $275\times24=6\,600$ 个区域小时。本文将每日预警名额设为 $1\%$，即 $K=66$ 条。令 $a_i\in\{0,1\}$ 表示候选 $i=(z,t+1)$ 是否入选。假设每条预警占用一个名额且每次越线处置价值相同，离线选择问题为
+\begin{equation}
+ \max_{a_i\in\{0,1\}}\ \sum_{i\in\mathcal I_d}a_i p_i,\qquad
+ \sum_{i\in\mathcal I_d}a_i\le K,\qquad a_i\le 1-S_{z,t},
+ \qquad p_i=\Pr(E_{z,t+1}=1\mid\mathcal F_t).
+ \label{eq:problem}
+\end{equation}
+其中，$\mathcal F_t$ 表示截至时刻 $t$ 能够获取的全部信息。由于已经处于高占用状态的区域不可能在下一小时发生首次越线，因此，约束 $a_i\leq 1-S_{z,t}$ 将预警对象限定为当前尚未处于高占用状态的区域。在实际评估中，本文将全天各区域在不同时刻的预测得分按降序排列，选取得分最高的 66 条记录作为当日预警结果。若预测得分相同，则依次按照预测目标时间和区域编号升序排列。考虑到实际运营中平台无法提前获取全天的预测结果，本文另按小时分配预警名额，具体规则见附录~\hyperref[app:sens]{A.1}。
+
+在评估期内，记模型发出的预警总数为 $M$，实际发生的首次越线事件总数为 $N_E$。对于模型发出的预警，根据相邻两个整点的实际占用状态，分别用 $H_{00}$、$H_{01}$、$H_{10}$ 和 $H_{11}$ 表示持续正常、首次越线、由高占用回落至正常以及持续高占用的预警数量。
+
+对于首次越线预测，本文主要采用命中数、精确率、召回率和平均精确率（Average Precision，AP）评价模型的预测效果\cite{saito}。其中，命中数 $H_{01}$ 表示模型成功预测的首次越线事件数量，精确率 $H_{01}/M$ 表示全部预警中实际发生首次越线的比例，召回率 $H_{01}/N_E$ 表示全部首次越线事件中被模型成功预测的比例。考虑到首次越线事件在全部样本中占比较低，本文进一步采用 AP 衡量模型区分越线与未越线事件的能力。该指标仅在当前未处于高占用状态的样本中计算，其值越高，说明模型越倾向于赋予实际发生越线的样本较高的预测得分。
+
+为比较模型在高占用状态预测与首次越线预测中的表现，本文同时报告高占用状态预测的精确率、平均精确率和误报数。其中，高占用状态预测的精确率为 $(H_{01}+H_{11})/M$，误报数为 $H_{00}+H_{10}$。对于直接预测不可用率的回归模型，另采用均方根误差（RMSE）衡量预测值与实际值之间的偏差。
+
+\subsection{数据来源与划分方案}
+本文采用 UrbanEV 发布的深圳市小时面板及站点信息\cite{urban,repo}，覆盖 275 个区域、1\,362 座充电站、17\,532 根充电桩，跨度为 2022 年 9 月 1 日至 2023 年 2 月 28 日，共 4\,344 个整点、1\,194\,600 个区域小时。在不可用率之外，本文按区域编号和时间戳对齐了充电量、累计充电时长、电费单价与服务费单价四张记录表。不可用率是整点快照，充电量与累计时长则记录了一整小时内充电桩的实际使用强度，二者互为补充。
+% 预测 $t+1$ 时四张表严格只读截至 $t$ 的历史记录，不依赖未公布的未来价格；但公开数据未记录各平台实际上传延迟，分析默认时刻 $t$ 的记录在决策整点已到齐。
+
+样本按目标小时严格依时间划分（表~\ref{tab:split}）：首周仅作 168 小时历史窗口；9 月 8 日至 10 月末与 11 月用于前期滚动探索；9 月 8 日至 11 月末合并为正式训练集，12 月用于选轮与分位校准，次年 1 至 2 月（59 天）为测试集。测试期 382\,941 个前态正常区域小时中，仅 993 个在下一小时越线，占比 0.26\%。
+
+\begin{tbl}{按目标小时划分的样本构成与一阶相关系数}{tab:split}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+样本区间 & 区域小时 & 持续正常 & 首次越线 & 回落 & 持续高占用 & 一阶相关\\
+\midrule
+滚动训练（9 月 8 日至 10 月末）&356\,400&348\,185&2\,151&2\,154&3\,910&0.9025\\
+滚动验证（11 月）&198\,000&193\,664&1\,197&1\,193&1\,946&0.8851\\
+\midrule
+正式训练（9 月 8 日至 11 月末）&554\,400&541\,849&3\,348&3\,347&5\,856&0.8964\\
+验证（12 月）&204\,600&199\,533&1\,060&1\,060&2\,947&0.9155\\
+测试（次年 1 至 2 月）&389\,400&381\,948&993&996&5\,463&0.9522\\
+\bottomrule
+\end{tabular*}
+\note{注\quad 首周仅作 168 小时历史窗口。前两行合并构成第三行，不能重复合计。一阶相关为同一区域相邻两小时不可用率在各区间内合并计算的皮尔逊相关系数。}
+\end{tbl}
+
+\section{问题分析}
+\subsection{常规模型在高占用状态与首次越线上的表现差异}
+为检验常规预测方法在定额预警中的实际表现，本文从正式训练集中不放回抽取 65\,536 行，测试了四类基准：简单历史规则（分别以上一小时、昨日同时刻或上周同时刻的不可用率作为预测值）、基于 30 项历史与统计特征的表格分类模型（$L_2$ Logistic、随机森林、LightGBM\cite{gb}）、六种常用时序神经网络（DLinear、Informer、PatchTST、TimeMixer 及单区/全市 iTransformer\cite{dlinear,informer,patch,mixer,itrans}），以及参数冻结的零样本时序大模型 Timer\cite{timer}。
+得到以下的表现：
+
+\begin{tbl}{常规模型在测试期上两种口径中的表现}{tab:sample}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{高占用状态 $S$}&\multicolumn{3}{c}{首次越线 $E$}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+预测方法 & RMSE & 整体 AP & 精确率（\%） & 误报数 & 命中数 & 召回率（\%） & 越线 AP\\
+\midrule
+上一小时 & 0.0559 & 0.8235 & 89.37 & 414 & 2 & 0.20 & 0.0448\\
+昨日同时刻 & 0.0947 & 0.7162 & 84.69 & 596 & 113 & 11.38 & 0.1054\\
+上周同时刻 & 0.1345 & 0.5257 & 74.09 & 1\,009 & 109 & 10.98 & 0.0624\\
+\midrule
+Logistic（$L_2$）& — & 0.8722 & 92.73 & 283 & 47 & 4.73 & 0.1587\\
+随机森林 & — & 0.9205 & 95.45 & 177 & 22 & 2.22 & 0.2486\\
+LightGBM\cite{gb} & — & 0.9148 & 94.89 & 199 & 22 & 2.22 & 0.2364\\
+\midrule
+DLinear & 0.0480 & 0.8865 & 94.26 & 223.7 & 39.3 & 3.96 & 0.1621\\
+Informer & 0.0518 & 0.8510 & 92.99 & 273.0 & 30.0 & 3.02 & 0.0879\\
+PatchTST & 0.0459 & 0.8870 & 94.86 & 200.0 & 34.0 & 3.42 & 0.1422\\
+TimeMixer & 0.0475 & 0.8822 & 94.39 & 218.3 & 53.7 & 5.40 & 0.1626\\
+iTransformer（单区）& 0.0497 & 0.8734 & 93.84 & 240.0 & 48.7 & 4.90 & 0.1136\\
+iTransformer（全市）& 0.0502 & 0.8725 & 94.23 & 224.7 & 47.3 & 4.77 & 0.1157\\
+Timer（零样本）& 0.0463 & 0.8786 & 94.07 & 231 & 46 & 4.63 & 0.1509\\
+\bottomrule
+\end{tabular*}
+\note{注\quad 测试期共 59 天、3\,894 条预警，实际越线 993 次。六种有监督时序模型输入 168 小时，按三个随机种子分别排榜后取均值；Timer 输入 672 小时取首小时。破折号表示分类模型不输出连续预测。}
+\end{tbl}
+
+表~\ref{tab:sample} 呈现出鲜明反差：表格模型与深度时序模型的高占用精确率普遍在 93\% 至 95.5\% 之间，但在越线口径下却几乎失灵：随机森林和 LightGBM 各仅命中 22 次（召回率 2.22\%），六种时序模型也只命中 30.0 至 53.7 次；反而是高占用精确率低约 10 个百分点的“昨日同时刻”，越线命中（113 次）达到 PatchTST 的三倍以上。进一步地，本文对经典表格基准的 432 组超参数与正例权重配置按 12 月全域名单命中数择优（同分比越线 AP）：类别平衡加权的随机森林虽在测试期命中 214 次，但整体 AP 与越线 AP 骤降至 0.637 和 0.175；正类权重为 30 的 LightGBM 在第 3 轮早停，命中 181 次，两项 AP 降至 0.450 和 0.072。不改变候选集而强行调参，会严重破坏正常候选之间的排序质量。
+
+\subsection{首次越线预警效果不佳的原因}
+\subtopic{1、持续高占用挤占了绝大部分预警名额}
+LightGBM 的 3\,894 条预警中，持续高占用占 3\,673 条（94.32\%），即将回落 155 条，持续正常 44 条，首次越线仅 22 条；随机森林的持续高占用占比更高达 94.89\%（图~\ref{fig:1}a）。只要保持原有分数完全不变，在排榜前实施前态门控（排除当前已高占用的区域，只在前态正常候选中补足每日 66 条），LightGBM 的越线命中立刻由 22 次跃升至 552 次，随机森林由 22 次升至 529 次（图~\ref{fig:1}b）。门控不改变正常候选的内部次序，越线 AP 保持不变，新增的五百余次命中，来自把被挤占的名额归还给尚有干预机会的区域。
+
+\graph{1}{预警名额的去向与前态门控的作用}{a\quad 测试期全域名单的四类转移构成。b\quad 保持模型分数不变、每天仍选 66 条，比较前态门控前后的越线命中数。两图各行一一对应。}
+
+\subtopic{2、均方误差回归容易低估短时突升}
+% 即便观察不受截断影响的越线 AP，表~\ref{tab:sample} 中六种均方误差回归模型（0.0879 至 0.1626）也整体低于表格分类模型（0.1587 至 0.2486）。按条件均值排序并不等同于按越线概率排序：均值相近的两个区域，分布在 0.8 以上的概率质量可能不同。基于同一轻量 PatchTST 日分块编码器分别训练纯回归、高占用分类和回归分类双头模型，门控后三种子平均命中依次为 402.0、525.3 和 533.0 次，越线 AP 为 0.139、0.216 和 0.215；双头模型继续调高越线正例权重后，命中反而降至 480.3 次。以种子 17 为例，纯回归在 993 次实际越线上的预测均值仅 0.632（实际 0.897），仅 11.38\% 达到 0.8。尽管该对比按事后越线筛选、不能推断全样本普遍低估，但足以说明仅靠均值排序难以把短时跃升推向前列。
+% 表~\ref{tab:sample} 显示，六种以均方误差为损失函数的回归模型，其越线 AP 介于 0.0879 至 0.1626 之间，整体低于表格分类模型的 0.1587 至 0.2486。这一差异可能与两类模型的预测目标有关。以均方误差为损失函数的回归模型倾向于预测不可用率的条件期望，而本文关注的是不可用率超过给定阈值的概率。即使两个区域下一小时不可用率的期望值相同，其发生首次越线的概率也可能存在较大差异。
+表~\ref{tab:sample} 显示，六种回归模型的越线 AP 整体低于表格分类模型。这可能是因为回归模型预测的是不可用率的条件均值，而均值相近的区域，其越线概率可能存在较大差异。为验证这一推测，本文采用相同的 PatchTST 编码器，分别构建回归、分类及回归与分类相结合的多任务模型。排除当前高占用区域后，三者的平均命中数分别为 402.0、525.3 和 533.0 次，越线 AP 分别为 0.139、0.216 和 0.215。此外，在随机种子为 17 的实验中，回归模型对 993 次实际越线事件预测的不可用率均值仅为 0.632，明显低于实际均值 0.897，表明回归模型较难准确预测不可用率的短时突升。
+
+% 为进一步考察预测目标对模型表现的影响，本文采用相同的 PatchTST 编码器，分别构建回归模型、分类模型以及同时执行回归与分类任务的多任务模型。在排除当前已处于高占用状态的区域后，三个模型在不同随机种子下的平均命中数分别为 402.0、525.3 和 533.0 次，越线 AP 分别为 0.139、0.216 和 0.215。可见，将预测目标由不可用率的具体数值改为是否进入高占用状态，能够有效改善首次越线事件的识别效果。然而，进一步提高多任务模型中首次越线样本的损失权重后，平均命中数反而下降至 480.3 次。
+
+% 进一步考察回归模型对实际发生越线事件的预测结果。以随机种子为 17 的实验为例，在测试期内实际发生的 993 次首次越线事件中，不可用率的实际均值为 0.897，而模型预测值的均值仅为 0.632，且仅有 11.38% 的预测值达到高占用阈值。尽管这一结果仅针对实际发生越线的样本，无法据此判断模型是否普遍低估不可用率，但反映出回归模型在预测不可用率短时间内大幅上升时存在一定局限。
+
+\subtopic{3、低占用突升与名额截断共同导致余下漏检}
+改用分类目标并实施前态门控后，仍有过半首次越线落选。以使用本区历史、日历与越线率的逐点分类神经对照为例，其在 12 月 1\,060 次首次越线中命中 468 次、漏检 592 次。将前一小时不可用率低于 0.6 且一小时上升至少 0.3 的事件定义为“低占用突升”，该类事件在漏检中占 69.9\%（414 次），在命中中仅占 22.4\%（105 次）；漏检前态中位数为 0.400，远低于命中组的 0.707（图~\ref{fig:2}a）。
+
+\graph{2}{验证期首次越线事件的前态分布与漏检排名}{a\quad 横轴为越线前一小时的不可用率，纵轴为各组内不高于该值的累计比例。b\quad 按每天门控后的排名区间划分 592 次漏检，区分低占用突升与其他越线。两图均来自 12 月逐点分类对照。}
+
+这些漏检既受当日上限约束，也存在排序改进空间。漏检与命中所在小时的全市越线均值分别为 23.2 和 3.4 次（中位数 3 和 2 次），差距主要源于 12 月 9 日：当天突发 213 次首次越线（183 次集中在 10、12、13 时），在 66 条上限下至少必然漏掉 147 次；其余 30 天均未超额，故至多 445 次漏检可借排序挽回。从名次看，175 次漏检排在第 67 至 132 名、198 次排在第 133 至 264 名，合计占 63.0\%（图~\ref{fig:2}b），其中含 230 次低占用突升；且全部 414 次低占用突升漏检中，358 次伴随其他区域同时越线。不过，按前态、容量或时段对分数作分层重校准在 11 月和 12 月均未见稳定改善，因此需进一步检验邻区提前信号与面向排序的建模设计。
+
+\subsection{邻区空间作用的检验}
+既然超八成低占用突升漏检发生在多区同时越线的时段，邻近区域提前 1 至 3 小时的变化能否预警本区？本文按区域桩数加权质心（最近 1 区、最近 4 区、5 公里）和 1\,362 座站点坐标（1、2、4 公里）构建六种邻近图，在前态正常候选上估计本区越线的线性概率模型，控制本区前态、近一小时变化、24 小时均值、桩数、站点数、历史先验及目标小时固定效应，标准误按小时聚类。12 月邻区越线滞后 1 至 3 小时每升一个标准差，本区越线概率估计仅增 0.012 至 0.115 个百分点，均未通过 5\% 检验（最大 $|t|=1.95$）；11 月更有三项一小时滞后系数显著为负。虽然同期相关为正，但决策时尚不可见。控制全城共同波动与本区状态后，邻区在小时尺度上未提供稳定的正向提前传导。
+
+\section{模型设计}
+第三节表明，单靠占用轨迹难以识别低占用突升，邻区滞后也缺乏稳定增益。
+为此，本文转向挖掘本区历史充电行为，提出\btxt{树与序列融合}模型：
+基于 LightGBM 的高占用分类树模型捕捉负荷、价格与容量的表格交互，基于 Transformer 与两个多层感知机（MLP）组成的多视图序列网络模型刻画一周走势与同小时相对风险，最后将两者的预测得分分别换算为在验证集中的百分位，再进行加权平均（图~\ref{fig:model}）。
+
+\graph{model}{树与序列融合模型的预测流程与训练目标}{$S$ 和 $E$ 表示各分支的训练目标。神经网络对三个分支的得分加权求和并加上偏置。两个模型分别取三次训练的平均得分，再换算为各自在验证集中的百分位。融合得分用于对当前未处于高占用状态的区域排序。}
+
+\subsection{历史充电负荷与高占用分类树}
+当前不可用率相近的两个区域，过去一小时的充电强度可能大不相同。如果某区充电量与累计充电时长显著高于常态，即便整点快照离 0.8 尚远，模型也有机会借此提前识别风险。树端以 LightGBM 为基础，在第三节 30 项特征上补充区域、小时与星期标识、五项历史风险统计及前六天同刻不可用率与越线标识，组成 50 项基础统计，再加入两组充电行为特征：
+
+\itemp{1、历史充电负荷（23 项）。}{相对目标小时提取充电量与累计充电时长滞后 1、2、3、6、12、24 小时的对数值（加一取对数），并补充最近值与前 24 小时均值之比、相邻小时与前日同刻对数差、单桩水平、相对全市均值的对数差，以及充电量与时长的对数差。}
+\itemp{2、历史价格（8 项）。}{采用决策时刻已产生的电费、服务费及两者之和，计算电费相对上一小时和前日同刻变化、两项单价相对本区历史均值的偏离，以及电费相对全市水平的偏离。所有价格特征均严格滞后至决策时刻及之前，不读取目标小时价格。}
+
+树端共使用 81 项特征，以二元交叉熵拟合高占用状态 $S$。正式训练期共有 9\,204 个高占用正例（含 3\,348 次首次越线与 5\,856 次持续高占用），正例量接近单纯越线标签的三倍，有助于更充分地学习高负荷模式。为防止持续高占用挤占名额，推理阶段严格按式~\eqref{eq:e} 实施前态门控，并在第五节与同特征下直接拟合 $E$ 的越线树正面比较。
+
+\subsection{多视图序列网络}
+序列端借鉴神经加性结构思路\cite{nam}，由局部时序、时间周期和历史先验三个分支组成，与树端共享相同来源的充电行为数据，但从轨迹形态与分视图得分的角度评估风险。
+
+\itemp{1、局部时序分支。}{将本区截至时刻 $t$ 的过去 168 小时不可用率按窗口均值与标准差标准化，切分为七个连续 24 小时片段；每段投影至 16 维并加位置编码后送入一层双头 Transformer，展平输出并与放大 5 倍的窗口均值、标准差和末小时不可用率拼接，兼顾爬升形态与当前距阈值的距离。}
+\itemp{2、时间周期分支。}{对目标小时与星期分别作 24 小时和 7 天周期的正弦、余弦编码，并加入周末示性变量；参数在全部区域间共享，用于刻画全城一致的高峰节律。}
+\itemp{3、历史先验分支。}{按区域 $z$、区域与小时 $(z,h)$、区域与周内小时 $(z,u)$ 三层累计截至 $t$ 的前态正常次数 $N$ 与越线次数 $A$，通过分层经验贝叶斯平滑将细层估计向上一级收缩：}
+\begin{equation}
+ \hat p_z=\frac{A_z+1}{N_z+168},\qquad
+ \hat p_{zh}=\frac{A_{zh}+24\hat p_z}{N_{zh}+24},\qquad
+ \hat p_{zu}=\frac{A_{zu}+8\hat p_{zh}}{N_{zu}+8}.
+ \label{eq:prior}
+\end{equation}
+三项概率取对数后，与半衰期为 6、24、168 小时的衰减计数、近 6、24、72、168 小时的越线计数、距上次越线小时数（封顶 336）以及累计越线和累计正常观测等四项统计合为 15 项历史先验；再拼入当前不可用率、近一小时变化、对数容量与五项日历变量（共 23 项），并接入 21 项外部充电行为特征（3 项电费变化与 18 项充电量、时长特征，均值与标准差仅在训练期估计后固定），构成 44 维输入。
+
+以 $\mathrm L,\mathrm T,\mathrm P$ 表示局部、周期与先验分支，原始得分为 $\ell_{j,z,t+1}$，序列网络以非负权重加性汇总：
+\begin{equation}
+ s_{z,t+1}=b+\sum_{j\in\{\mathrm L,\mathrm T,\mathrm P\}}
+ \spplus(w_j)\,\ell_{j,z,t+1},\qquad
+ \spplus(w)=\log(1+\mathrm e^w).
+ \label{eq:add}
+\end{equation}
+正权重保证任一分支得分升高均单调推高综合得分；但因日历信息同时进入先验分支且各分支尺度不同，权重不能直接解读为因果贡献占比。
+
+\subsection{训练目标与推理规则}
+\subtopic{1、分目标的辅助监督}
+设 $B$ 为批内全样本，$B_0$ 为其中前态正常子集，$\mathcal B_D(f,y)$ 为集合 $D$ 上正类权重为 8 的平均二元交叉熵。综合得分与局部分支在全样本上学习高占用状态 $S$，周期和先验分支则仅在 $B_0$ 上学习首次越线 $E$，以免其被高占用延续带偏：
+\begin{equation}
+ \mathcal L_{\mathrm{pt}}=\mathcal B_B(s,S)+0.3\big[
+ \mathcal B_B(\ell_{\mathrm L},S)+\mathcal B_{B_0}(\ell_{\mathrm T},E)
+ +\mathcal B_{B_0}(\ell_{\mathrm P},E)\big].
+ \label{eq:point}
+\end{equation}
+
+\subtopic{2、同一小时内的列表排序训练}
+为直接比较同一时段不同区域的相对风险，每步有放回抽取 4 个目标小时、每小时无放回抽取 256 个区域构成 1\,024 行批次。对小时 $g$，记 $C_g$ 为抽中且前态正常的候选集，$P_g$ 为其中实际越线集，仅保留 $0<|P_g|<|C_g|$ 的小时组成 $\mathcal G$。参照 ListNet 思路\cite{list}在正例间均分目标概率（温度取 1），定义列表损失与总损失：
+\begin{equation}
+ \mathcal L_{\mathrm{list}}=\frac{1}{|\mathcal G|}\sum_{g\in\mathcal G}
+ \left(\log\sum_{i\in C_g}\mathrm e^{s_i}
+ -\frac{1}{|P_g|}\sum_{i\in P_g}s_i\right),\qquad
+ \mathcal L=\mathcal L_{\mathrm{pt}}+0.2\mathcal L_{\mathrm{list}} .
+ \label{eq:list}
+\end{equation}
+若批内无合格小时则仅算逐点损失。对同一小时全部候选加常数时列表损失不变，因此跨时段高低仍靠逐点损失对齐；式~\eqref{eq:list} 是每日选前 66 名的替代目标，不能直接决定各小时配额。
+
+\subtopic{3、前态门控与历史分位融合}
+树端输出高占用概率，序列端输出式~\eqref{eq:add} 综合得分，两路均先对三个种子取均值。为消除量纲差异并防止测试期后续小时影响当前排序，本文在 12 月验证结束后冻结两套经验分布作为参考基准。记 $D$ 为 12 月全部区域小时，$u_{mj}$ 为模型 $m$ 对候选 $j$ 的得分（已高占用候选统一置于末位），对前态正常候选 $i$ 计算历史排名分位并按固定权重融合：
+\begin{equation}
+ q_m(i)=\frac{1}{|D|}\sum_{j\in D}
+ \left[\ind\{u_{mj}<u_{mi}\}+\tfrac12\ind\{u_{mj}=u_{mi}\}\right],\quad
+ F_i=0.70q_{\text{树}}(i)+0.30q_{\text{序列}}(i).
+ \label{eq:rank}
+\end{equation}
+根据 12 月验证集的表现，本文将高占用树和序列网络的权重分别设为 0.70 和 0.30。融合得分 $F_i$ 仅用于确定预警顺序，不能直接解释为首次越线的概率。以测试首日（2023 年 1 月 1 日）截断处为例，区域 715（21 时）与区域 568（17 时）分列第 66、67 名：按式~\eqref{eq:rank} 拆解（以万分之一计），前者在树端落后 20.596、序列端领先 23.563，合计领先 2.967 而压线入选。事后核对两区均未越线，说明分差拆解能透明追溯名额去向，但名次逆转并不保证必然增命。
+
+\section{实验结果与分析}
+\subsection{实验设置}
+本文使用 2022 年 9 月 8 日至 11 月 30 日的全部 554\,400 个样本训练 LightGBM 和序列网络。LightGBM 包含 300 棵决策树，每棵树最多有 63 个叶节点，学习率为 0.05。序列网络采用 AdamW 优化器训练 8 轮，学习率为 0.002，权重衰减系数为 0.001。
+
+本文仅使用训练集估计序列网络外部特征的均值和标准差，并将其用于验证集和测试集。预测下一小时的占用状态时，两个模型均只使用截至当前整点已观测到的价格。
+
+两个模型均采用 17、29 和 43 三个随机种子分别训练。每次训练序列网络时，本文选取在 12 月验证集上首次越线命中数最多的一轮。若多轮命中数相同，则选择越线 AP 较高的一轮。随后，对每个模型三次训练得到的预测得分取平均。单独评估时，直接按各自的平均得分排序，以免不同得分换算为同一百分位后出现并列。融合时，则根据各模型在 12 月验证集上的得分分布，将平均得分换算为百分位后再加权。
+
+由于 12 月的数据已用于选择训练轮次和计算百分位，验证结果仅供参考。测试期为 2023 年 1 月至 2 月，共 59 天。前期研究曾多次使用这批测试数据比较模型，因此下文报告的置信区间仅反映所选模型在这 59 天内的表现波动，未考虑模型选择带来的不确定性。
+
+\subsection{预测效果}
+表~\ref{tab:full} 汇总了每日 66 条名额下各模型的表现。最关键的增量来自历史充电量与累计充电时长：保持样本、参数与高占用标签一致，在 50 项基础统计（日榜命中 616 次，越线 AP 0.3564）上加入 23 项负荷特征后，日榜命中跃升至 684 次（净增 68 次），越线 AP 增至 0.4821，12 月验证命中亦由 450 次升至 536 次。再加入 8 项历史价格特征，日榜续增 9 次（693 次），但逐小时回放仅增 1 次（648 至 649 次），说明价格在固定小时配额下边际作用很小。
+
+\begin{tbl}{固定每日 66 条预警时各模型的验证和测试结果}{tab:full}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& 12 月 & \multicolumn{5}{c}{测试期离线日榜} & 逐小时\\
+\cmidrule(lr){2-2}\cmidrule(lr){3-7}\cmidrule(l){8-8}
+模型 & 命中 & 命中 & 召回率（\%）& 精确率（\%）& 越线 AP & 误报 & 命中\\
+\midrule
+高占用树（50 项） & 450 & 616 & 62.03 & 15.82 & 0.3564 & 3\,278 & 578\\
+高占用树（73 项） & 536 & 684 & 68.88 & 17.57 & 0.4821 & 3\,210 & 648\\
+越线树（81 项） & 529 & 687 & 69.18 & 17.64 & 0.4722 & 3\,207 & 633\\
+高占用树（81 项） & 539 & 693 & 69.79 & 17.80 & 0.4824 & 3\,201 & 649\\
+\midrule
+多视图序列网络 & 511 & 667 & 67.17 & 17.13 & 0.4164 & 3\,227 & 624\\
+\midrule
+\btxt{树与序列融合} & \textbf{537} & \textbf{696} & \textbf{70.09} & \textbf{17.87} & \textbf{0.4803} & \textbf{3\,198} & \textbf{645}\\
+\bottomrule
+\end{tabular*}
+\note{注\quad 12 月为校准期，列示日榜命中。测试期 59 天共 993 次首次越线，日榜与逐小时回放各发出 3\,894 条预警。所有方法均执行前态门控，精确率与召回率均针对首次越线计算。树模型括号内为输入特征数。}
+\end{tbl}
+
+在相同 81 项特征下，将训练标签由越线改为高占用后，日榜命中由 687 增至 693 次，逐小时由 633 增至 649 次。拆解事件类型可见，测试期 386 次低占用突升（按第三节定义）中，两棵树恰好各命中 221 次，高占用标签多出的 6 次日榜命中全来自其他越线，不能将其误读为低占用突升识别能力提升。融合模型在日榜中命中 696 次，漏检 297 次。其中，低占用突升事件有 168 次，占漏检总数的 56.57\%。
+
+\subsection{模型融合对预测效果的影响}
+考虑到相邻日期存在时间关联，本文以日期为单位作七日循环块配对重采样\cite{block}：每次有放回抽取 9 个连续七天块，拼接截取 59 天，重复 5\,000 次，按重采样期间总命中比总越线计算召回率配对差的 95\% 置信区间（图~\ref{fig:3}）。
+
+\graph{3}{融合模型与单独使用树模型或序列网络时的预测表现}{a\quad 融合模型与使用 81 项特征的高占用树的累计命中数之差，虚线为月界。b\quad 融合模型分别与序列网络、高占用树的越线召回率之差及其 95\% 置信区间。两图均以融合模型的结果减去相应单个模型的结果。}
+
+融合模型和使用 81 项特征的高占用树在日榜中共同命中 673 次首次越线事件。仅融合模型命中的有 23 次，仅高占用树命中的有 20 次。与高占用树相比，融合模型在 1 月多命中 7 次，在 2 月少命中 4 次（图~\ref{fig:3}a）。整个测试期内，两者的召回率相差 0.30 个百分点，95\% 置信区间为 $[-0.91,1.37]$ 个百分点。高占用树的越线 AP（0.4824）和 12 月验证期命中数（539 次）均略高于融合模型（0.4803 和 537 次）。现有结果尚不足以说明加入序列网络能稳定提高预测效果。
+
+附录~\hyperref[app:sens]{A} 进一步检验了预警名额的分配方式、每日预警数量和高占用阈值对预测结果的影响。
+
+\section{结论与展望}
+\subsection{主要结论}
+第一，模型能够准确预测下一小时的高占用状态，并不意味着它也能及时识别首次越线。由于充电设施的占用状态具有较强的持续性，模型容易对已经处于高占用状态的区域给出较高的预测得分。以抽样训练的 LightGBM 为例，在正确预测的 3\,695 次高占用中，有 3\,673 次是原有状态的延续，只有 22 次是首次越线。保持预测得分不变，排除当前已处于高占用状态的区域后，首次越线命中数便增加至 552 次。
+
+第二，历史充电量与累计充电时长为识别首次越线提供了重要信息。整点不可用率相近的两个区域，在过去一小时内的充电需求可能相差很大。充电量和累计充电时长能够反映这段时间内充电设施的实际使用强度，弥补整点观测的不足。在训练样本、模型参数和预测目标相同的情况下，加入这两类特征后，高占用树的首次越线命中数由 616 次增加至 684 次，越线 AP 由 0.3564 提高至 0.4821。
+
+第三，在高占用阈值为 80\%、每天预警 66 次的条件下，加入序列网络的改善有限。全天统一排序时，融合模型识别出 LightGBM 遗漏的 23 次越线，却漏掉了后者命中的 20 次，净增 3 次。逐小时排序时，融合模型少命中 4 次。两种排序方式下，召回率差的置信区间均包含零。
+
+\subsection{管理启示}
+第一，平台可根据区域当前的占用状态采取不同的管理措施。对于已经出现供给紧张的区域，平台需要持续跟踪可用充电桩数量，及时向驾驶人更新站点信息。对于当前仍有较多空闲充电桩、但预计下一小时供给将趋于紧张的区域，平台则可提前向计划前往该区域的驾驶人推荐附近的其他站点，为调整出行安排留出时间。
+
+第二，平台应优先检查各站点能否及时、完整地上传充电量和充电时长。逐小时预警时，加入这两类特征后，高占用树多命中 70 次首次越线，进一步加入价格特征仅多命中 1 次。平台可先采用 LightGBM，再根据实际预警效果评估引入序列网络的必要性。
+
+第三，平台应根据预警后的处置成本确定每日核查数量。以逐小时预警为例，每日名额从 66 条增加到 132 条后，测试期内多识别了 185 次首次越线，但平均每多识别一次就需要额外核查约 21 条预警。若预警仅触发后台自动复核，平台可以适当扩大核查范围。若预警会直接改变驾驶人的推荐路线，还应考虑误报可能造成的额外绕行。
+
+\subsection{不足与展望}
+一是本文仅使用深圳市六个月的数据，且测试集曾用于多轮模型比较。后续可在未参与模型选择的月份及其他城市开展验证，重点考察模型能否识别不可用率从较低水平突然跃升的区域。此类事件占融合模型全天统一排序下全部漏检事件的 56.57\%，仍是提前预警的主要难点。
+
+二是公开数据未记录各站点的上传延迟，实际预测时可能无法及时获得最近一小时的充电记录。后续可结合平台日志，按数据实际到达的时间重新开展预测，评估信息延迟对预警效果的影响。
+
+三是固定的小时名额难以适应多个区域同时越线的情况。后续可根据当天剩余名额和各区域的实时风险，动态调整每小时的预警数量，并结合驾驶人的实际路线选择和到站等候时间，检验提前预警能否缓解充电排队。
+
+\newpage
+\begingroup
+\phantomsection\pdfbookmark[1]{参考文献}{bibliography}
+\markright{参考文献}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\bibfont}{\fontsize{9.4bp}{12.8bp}\selectfont\raggedright}
+\setlength{\bibsep}{4.5bp}
+\setlength{\bibhang}{2em}
+\urlstyle{same}
+\begin{thebibliography}{99}
+\bibitem{fan} 范宏, 李嘉晖, 郭琦. \bref{https://html.rhhz.net/dlgcjs/HTML/230131062.html}{考虑用户充电决策行为的电动汽车充电引导策略}[J]. 电力工程技术, 2023, 42(4): 23-30.
+\bibitem{urban} LI H, QU H, TAN X, et al. \bref{https://doi.org/10.1038/s41597-025-04874-4}{UrbanEV: An open benchmark dataset for urban electric vehicle charging demand prediction}[J]. Scientific Data, 2025, 12(1): 523.
+\bibitem{repo} INTELLIGENT SYSTEMS LAB. \bref{https://github.com/IntelligentSystemsLab/UrbanEV/tree/44f2aa0c8d89f192bce00bafb0def74a21b39c68/data}{UrbanEV}[DS/OL]. [2026-12-20]. \url{https://github.com/IntelligentSystemsLab/UrbanEV}.
+\bibitem{saito} SAITO T, REHMSMEIER M. \bref{https://doi.org/10.1371/journal.pone.0118432}{The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets}[J]. PLoS ONE, 2015, 10(3): e0118432.
+\bibitem{gb} KE G, MENG Q, FINLEY T, et al. \bref{https://papers.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html}{LightGBM: A highly efficient gradient boosting decision tree}[C]//Advances in Neural Information Processing Systems 30. Red Hook: Curran Associates, 2017: 3146-3154.
+\bibitem{dlinear} ZENG A, CHEN M, ZHANG L, et al. \bref{https://doi.org/10.1609/aaai.v37i9.26317}{Are Transformers effective for time series forecasting?}[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2023, 37(9): 11121-11128.
+\bibitem{informer} ZHOU H, ZHANG S, PENG J, et al. \bref{https://doi.org/10.1609/aaai.v35i12.17325}{Informer: Beyond efficient Transformer for long sequence time-series forecasting}[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2021, 35(12): 11106-11115.
+\bibitem{patch} NIE Y, NGUYEN N H, SINTHONG P, et al. \bref{https://openreview.net/forum?id=Jbdc0vTOcol}{A time series is worth 64 words: Long-term forecasting with Transformers}[C/OL]//The Eleventh International Conference on Learning Representations. 2023[2026-12-20]. \url{https://openreview.net/forum?id=Jbdc0vTOcol}.
+\bibitem{mixer} WANG S, WU H, SHI X, et al. \bref{https://proceedings.iclr.cc/paper_files/paper/2024/hash/a7ac8a21e5a27e7ab31a5f42a0117bdb-Abstract-Conference.html}{TimeMixer: Decomposable multiscale mixing for time series forecasting}[C/OL]//The Twelfth International Conference on Learning Representations. 2024[2026-12-20]. \url{https://openreview.net/forum?id=7oLshfEIC2}.
+\bibitem{itrans} LIU Y, HU T, ZHANG H, et al. \bref{https://proceedings.iclr.cc/paper_files/paper/2024/hash/2ea18fdc667e0ef2ad82b2b4d65147ad-Abstract-Conference.html}{iTransformer: Inverted Transformers are effective for time series forecasting}[C/OL]//The Twelfth International Conference on Learning Representations. 2024[2026-12-20]. \url{https://openreview.net/forum?id=JePfAI8fah}.
+\bibitem{timer} LIU Y, ZHANG H, LI C, et al. \bref{https://proceedings.mlr.press/v235/liu24cb.html}{Timer: Generative pre-trained Transformers are large time series models}[C]//Proceedings of the 41st International Conference on Machine Learning. PMLR, 2024, 235: 32369-32399.
+\bibitem{nam} AGARWAL R, MELNICK L, FROSST N, et al. \bref{https://proceedings.neurips.cc/paper_files/paper/2021/hash/251bd0442dfcc53b5a761e050f8022b8-Abstract.html}{Neural additive models: Interpretable machine learning with neural nets}[C]//Advances in Neural Information Processing Systems 34. Red Hook: Curran Associates, 2021: 4699-4711.
+\bibitem{list} CAO Z, QIN T, LIU T Y, et al. \bref{https://doi.org/10.1145/1273496.1273513}{Learning to rank: From pairwise approach to listwise approach}[C]//Proceedings of the 24th International Conference on Machine Learning. New York: ACM, 2007: 129-136.
+\bibitem{block} POLITIS D N, ROMANO J P. \bref{https://statistics.stanford.edu/technical-reports/circular-block-resampling-procedure-stationary-data}{A circular block-resampling procedure for stationary data: EFS NSF 370}[R/OL]. Stanford: Department of Statistics, Stanford University, 1991[2026-12-20]. \url{https://purl.stanford.edu/xh812zd4638}.
+\end{thebibliography}
+\endgroup
+\clearpage
+\phantomsection
+\pdfbookmark[1]{附录 A　预警规则与高占用阈值的敏感性分析}{app.sensitivity}
+\label{app:sens}\markright{附录 A　敏感性分析}
+\setcounter{figure}{0}\setcounter{table}{0}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\renewcommand{\thetable}{A\arabic{table}}
+\begin{center}
+{\sffamily\bfseries\fontsize{13bp}{18bp}\selectfont 附录 A\quad 预警规则与高占用阈值的敏感性分析\par}
+\end{center}
+\vspace{-3bp}
+\noindent\btxt{A.1\quad 不同预警名额分配方式的影响}\par\smallskip
+
+\subtopic{1、为什么需要逐小时评估？}
+假设平台在上午 9 时预测 10 时的越线风险，某区域的得分在符合预警条件的区域中排名第三。若平台此时有三个预警名额，就可以立即向该区域发出预警。若要判断这条预警能否进入全天前 66 名，还需知道当天其余时段的预测得分。即使每次预测只使用当时已经获得的信息，平台在上午 9 时也无法确定最终的全天排名。
+
+为考察这一差别，本文固定各模型的预测得分和高占用阈值 $\theta=0.8$，仅改变名额分配方式。全天统一排序在一天结束后汇总各小时的得分，选取前 66 条，作为离线比较的参照。逐小时排序则在每个整点预测下一小时的风险，只比较当时尚未处于高占用状态的区域。按目标小时从 0 时至 23 时排列，每四小时依次分配 2、3、3、3 条名额，当小时用完，不跨时段调剂。两种方式在 59 天内均发出 3\,894 条预警。
+
+\subtopic{2、同一组预测得分会选出哪些不同的事件？}
+\begin{tbl}{每日 66 条预警下两种排序方式命中的首次越线事件}{tab:schedules}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+模型 & 全天统一 & 逐小时 & 共同命中 & 仅全天命中 & 仅逐小时命中 & 召回率差\\
+\midrule
+高占用树（50 项） & 616 & 578 & 533 & 83 & 45 & $-3.83$\\
+高占用树（73 项） & 684 & 648 & 606 & 78 & 42 & $-3.63$\\
+越线树（81 项） & 687 & 633 & 603 & 84 & 30 & $-5.44$\\
+高占用树（81 项） & 693 & 649 & 615 & 78 & 34 & $-4.43$\\
+序列网络 & 667 & 624 & 586 & 81 & 38 & $-4.33$\\
+树与序列融合 & 696 & 645 & 615 & 81 & 30 & $-5.14$\\
+\bottomrule
+\end{tabular*}
+\note{注\quad 前五列数值为命中次数。同一区域在同一目标小时首次越线记为同一事件。最后一列为逐小时排序的召回率减去全天统一排序的召回率，单位为百分点，两者均以测试期 993 次首次越线为分母。}
+\end{tbl}
+
+以融合模型为例，两种方式都识别出了 615 次首次越线。改为逐小时排序后，原先命中的 81 次越线未能入选，同时又识别出全天统一排序遗漏的 30 次越线，合计少命中 51 次。某个区域在全天排名靠后时，仍有可能在当小时排在前列。因此，逐小时排序也能发现一部分全天统一排序未能识别的事件。
+
+分配方式还会影响模型之间的比较。全天统一排序时，融合模型比使用 81 项特征的高占用树多命中 3 次。逐小时排序时，两者分别命中 645 次和 649 次，融合模型的召回率低 0.40 个百分点。两者召回率之差的 95\% 置信区间为 $[-1.59,0.77]$ 个百分点，尚无充分证据说明其中一种模型在逐小时预警中更优。
+
+\subtopic{3、越线集中发生时，固定名额会造成多少漏检？}
+测试期内，单日最多发生 39 次首次越线，未超过每日 66 条的限额。但在 1\,416 个目标小时中，有 41 个小时的越线次数超过当小时的名额。例如，1 月 5 日 7 时共有 6 个区域首次越线，当小时只能发出 3 条预警。即使这 6 个区域全部排在最前面，仍至少漏掉 3 次。
+
+记第 $d$ 天第 $h$ 个小时的实际越线次数为 $n_{dh}$，对应的预警名额为 $k_h$。即使模型能将所有即将越线的区域排在其他区域之前，每小时也至多命中 $\min(n_{dh},k_h)$ 次。因此，测试期逐小时排序的命中上限为
+\[
+ H_{\max}=\sum_{d=1}^{59}\sum_{h=1}^{24}\min(n_{dh},k_h)=927.
+\]
+也就是说，在固定的小时名额下，至少有 $993-927=66$ 次漏检无法通过改进排序消除。融合模型实际漏检 348 次，与理论上限还相差 282 次命中。这里的 66 次是固定名额造成的最低漏检数，不能用来直接解释两种排序方式之间 51 次的命中差距。
+
+进一步按越线是否集中发生分组。上述 41 个小时共发生 173 次首次越线，融合模型在全天统一排序下命中 111 次，逐小时排序下命中 77 次，差额为 34 次。其余 1\,375 个小时内，两种方式分别命中 585 次和 568 次，相差 17 次。可见，约三分之二的净差额集中在越线次数超过当小时名额的时段。
+
+\clearpage
+\noindent\btxt{A.2\quad 增加预警名额能减少多少漏检？}\par\smallskip
+
+每天多核查一批预警，平台能多识别多少次首次越线？为回答这一问题，先固定高占用阈值 $\theta=0.8$ 和融合模型的预测得分，将每日名额 $K$ 从 33 条逐步增加到 330 条，每次增加 33 条。十种设置分别对应每天 6\,600 个区域小时的 0.5\% 至 5\%。测试期为 2023 年 1 至 2 月，共 59 天、993 次首次越线。
+
+全天统一排序时，每天从当前未处于高占用状态的候选中选取得分最高的 $K$ 条。逐小时排序时，将名额尽量均匀地分配到各小时。按一天内的时间先后将目标小时编号为 $h=1,\ldots,24$，第 $h$ 个小时的名额为
+\[
+ k_h=\left\lfloor\frac{hK}{24}\right\rfloor-\left\lfloor\frac{(h-1)K}{24}\right\rfloor .
+\]
+这样每天恰好发出 $K$ 条预警。$K=66$ 时，每四小时依次分配 2、3、3、3 条，与附录 A.1 的设置一致。
+
+\graph{A1}{每日预警名额对首次越线召回率和精确率的影响}{a\quad 召回率为命中数占 993 次首次越线的比例。b\quad 精确率为命中数占 $59K$ 条预警的比例。各点均按测试期总数计算，连线用于比较相邻名额设置。}
+
+\begin{tbl}{不同预警名额下的命中、误报与漏检情况（$\theta=0.8$）}{tab:budget}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+排序方式 & 每日名额 & 预警总数 & 命中数 & 误报数 & 漏检数 & 召回率（\%）& 精确率（\%）\\
+\midrule
+全天统一 & 66 & 3\,894 & 696 & 3\,198 & 297 & 70.09 & 17.87\\
+ & 132 & 7\,788 & 855 & 6\,933 & 138 & 86.10 & 10.98\\
+ & 330 & 19\,470 & 975 & 18\,495 & 18 & 98.19 & 5.01\\
+\midrule
+逐小时 & 66 & 3\,894 & 645 & 3\,249 & 348 & 64.95 & 16.56\\
+ & 132 & 7\,788 & 830 & 6\,958 & 163 & 83.59 & 10.66\\
+ & 330 & 19\,470 & 979 & 18\,491 & 14 & 98.59 & 5.03\\
+\bottomrule
+\end{tabular*}
+\end{tbl}
+
+\btxt{扩大预警范围的收益逐渐减小。}以全天统一排序为例，每日名额从 66 条增至 132 条，测试期共增加 3\,894 条预警，多命中 159 次，平均每多命中一次需要增加约 24 条预警。从 132 条增至 330 条，新增 11\,682 条预警仅多命中 120 次，这一数字升至约 97 条。逐小时排序下，两个阶段分别需要增加约 21 条和 78 条预警。
+
+\btxt{名额较少时，分配方式对结果的影响更大。}每天 66 条时，全天统一排序的召回率高出 5.14 个百分点，95\% 置信区间为 $[3.19,7.77]$。每天 330 条时，逐小时排序多命中 4 次，按同一方向计算的召回率差为 $-0.40$ 个百分点，95\% 置信区间为 $[-1.05,0.09]$。此时尚难判断哪种分配方式更好。全天统一排序需要事后汇总全天得分，可作为比较不同名额分配方式的离线参照。
+
+按附录 A.1 的方法计算，每日名额从 66 条增加到 132 条后，逐小时排序的理论命中上限从 927 次提高到 992 次。此时融合模型漏检的 163 次越线中，只有 1 次是即使排序完全准确也无法避免的。
+\clearpage
+\noindent\btxt{A.3\quad 高占用阈值改变后，是否需要重新训练模型？}\par\smallskip
+
+以一个拥有 20 根充电桩的区域为例，当不可用率达到 70\%、80\% 和 90\% 时，剩余可用桩数分别不超过 6、4 和 2 根。正文将剩余可用容量不超过五分之一作为预警情境。改变这一界限会改变需要预测的事件。例如，不可用率从 75\% 升至 85\%，在 70\% 的标准下属于持续高占用，在 80\% 的标准下属于首次越线，在 90\% 的标准下则尚未越线。因此，比较不同阈值下的命中数之前，需要先明确各自的预测目标。
+
+\btxt{沿用原模型。}保留按 80\% 阈值训练的融合模型及其预测得分，仅根据新阈值排除当前已经高占用的区域，并重新判定下一小时是否首次越线。此时，模型仍按原有的风险判断给候选区域排序。
+
+\btxt{按新阈值重新训练。}分别按 70\% 和 90\% 重新生成高占用和首次越线标签，并重新计算历史越线次数、越线率等特征。每个阈值下，LightGBM 和序列网络各用三个随机种子训练，沿用正文的训练期、超参数和特征种类。序列网络按 12 月验证结果选取训练轮次，两个模型分别根据新的验证集得分分布计算百分位。融合权重仍为 0.70 和 0.30。每个阈值只训练一组模型，改变名额时保持得分不变。
+
+\begin{tbl}{每日 66 条预警下沿用原模型与重新训练的比较}{tab:retrain}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{全天统一排序} & \multicolumn{2}{c}{逐小时排序}\\
+\cmidrule(lr){4-6}\cmidrule(l){7-8}
+阈值 & 越线总数 & 训练方式 & 命中数 & 召回率（\%） & 精确率（\%） & 命中数 & 召回率（\%）\\
+\midrule
+70\% & 1\,720 & 沿用原模型 & 921 & 53.55 & 23.65 & 836 & 48.60\\
+ & & 重新训练 & 1\,187 & 69.01 & 30.48 & 1\,037 & 60.29\\
+\midrule
+80\% & 993 & 正文模型 & 696 & 70.09 & 17.87 & 645 & 64.95\\
+\midrule
+90\% & 556 & 沿用原模型 & 311 & 55.94 & 7.99 & 303 & 54.50\\
+ & & 重新训练 & 362 & 65.11 & 9.30 & 361 & 64.93\\
+\bottomrule
+\end{tabular*}
+\note{注\quad 各行均发出 3\,894 条预警。相同阈值下，两种训练方式使用相同的候选区域和越线事件。80\% 为原模型的训练阈值，故只列一行。}
+\end{tbl}
+
+\graph{A2}{重新训练相对于沿用原模型的首次越线召回率增幅（百分点）}{a、b 分别对应 70\% 和 90\% 的阈值。纵轴为重新训练后的召回率减去沿用原模型的召回率。点为测试期差值，竖线为 95\% 置信区间。同一名额下的两组点在水平方向略微错开。}
+
+\btxt{阈值降至 70\% 时，重新训练带来的改善在两个月均可观察到。}每日 66 条时，将阈值降至 70\% 后重新训练，全天统一排序和逐小时排序分别多命中 266 次和 201 次。全天统一排序下，召回率提高 15.47 个百分点，95\% 置信区间为 $[14.16,16.64]$ 个百分点。其中，1 月多命中 142 次，2 月多命中 124 次。即使将每日名额增加至 330 条，重新训练仍能多识别 153 次首次越线。
+
+\btxt{阈值提高至 90\% 时，重新训练的收益随月份和名额变化。}每日 66 条时，重新训练使全天统一排序和逐小时排序分别多命中 51 次和 58 次。全天统一排序下，召回率提高 9.17 个百分点，95\% 置信区间为 $[1.59,13.41]$ 个百分点。分月来看，1 月多命中 55 次，2 月反而少命中 4 次。当每日名额增至 330 条时，重新训练使全天统一排序少命中 3 次，逐小时排序多命中 5 次，两组召回率差的置信区间均包含零。
+
+上述比较同时更新了训练标签、历史特征和验证集得分分布，无法将改善单独归因于其中某一步。各阈值对应的供给紧张程度也不同，选择阈值还需考虑平台希望保留多少可用充电桩，以及提前干预的成本。
+
+\clearpage
+\noindent\btxt{A.4\quad 改变阈值后，正文的主要发现是否仍然成立？}\par\smallskip
+
+\subtopic{1、持续高占用对首次越线识别的影响}
+为区分模型预测能力与候选范围的影响，本文使用各阈值下训练的 81 项特征高占用树，固定预测得分，比较两种选择方式。第一种允许所有区域参与排序，第二种在排序前排除当前已处于高占用状态的区域。两种方式均每天选取 66 条预警。表~\ref{tab:eligibility} 按相邻两个整点的实际状态统计预警构成。
+
+\begin{tbl}{固定高占用树预测得分时，候选范围对首次越线命中数的影响}{tab:eligibility}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+ & &\multicolumn{3}{c}{全部区域参与排序} & \multicolumn{2}{c}{排除当前高占用区域后}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+阈值 & 排序方式 & 高占用精确率（\%）& 持续高占用 & 首次越线 & 首次越线 & 召回率（\%）\\
+\midrule
+70\% & 全天统一 & 99.38 & 3\,864 & 6 & 1\,188 & 69.07\\
+ & 逐小时 & 99.00 & 3\,837 & 18 & 1\,042 & 60.58\\
+\midrule
+80\% & 全天统一 & 95.89 & 3\,612 & 122 & 693 & 69.79\\
+ & 逐小时 & 93.63 & 3\,516 & 130 & 649 & 65.36\\
+\midrule
+90\% & 全天统一 & 86.03 & 3\,223 & 127 & 350 & 62.95\\
+ & 逐小时 & 83.44 & 3\,127 & 122 & 347 & 62.41\\
+\bottomrule
+\end{tabular*}
+\note{注\quad 持续高占用与首次越线两列分别为命中次数 $H_{11}$ 和 $H_{01}$，高占用精确率为 $(H_{11}+H_{01})/3\,894$。本表使用全部训练样本，与第三节抽样训练的 LightGBM 不同。}
+\end{tbl}
+
+当阈值为 70\% 时，全天统一排序选出的 3\,894 条预警中，3\,870 条正确预测了下一小时的高占用状态，但其中 3\,864 条对应持续高占用，只有 6 条对应首次越线。保持得分不变，仅排除当前已经高占用的区域，便能多识别 1\,182 次首次越线。阈值提高至 90\% 后，同样的做法仍可多识别 223 次。三种阈值下均能观察到这一现象，但影响程度并不相同。
+
+\subtopic{2、加入序列网络能否稳定提高命中数？}
+在排除当前高占用区域后，将融合模型与相同阈值下单独训练的高占用树进行比较。两者使用相同的候选区域和预警名额。表~\ref{tab:fusiongrid} 中的正数表示融合模型多命中的次数，负数表示少命中的次数。
+
+\begin{tbl}{不同阈值和每日名额下融合模型与高占用树的命中数之差（次）}{tab:fusiongrid}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrr@{}}
+\toprule
+阈值 & 排序方式 & 33 & 66 & 99 & 132 & 165 & 198 & 231 & 264 & 297 & 330\\
+\midrule
+70\% & 全天统一 & $-15$ & $-1$ & $-2$ & 4 & 6 & 13 & 10 & 9 & 5 & 2\\
+ & 逐小时 & 1 & $-5$ & $-16$ & 3 & 1 & 0 & 10 & 15 & 11 & 11\\
+\midrule
+80\% & 全天统一 & 5 & 3 & 3 & 3 & 6 & 5 & 3 & 0 & 2 & $-1$\\
+ & 逐小时 & 3 & $-4$ & 15 & 0 & 4 & $-2$ & 0 & 2 & $-3$ & 3\\
+\midrule
+90\% & 全天统一 & 20 & 12 & 7 & $-3$ & 0 & 2 & 1 & 0 & 0 & $-2$\\
+ & 逐小时 & 5 & 14 & 19 & 0 & $-1$ & 0 & $-2$ & $-1$ & 2 & $-1$\\
+\bottomrule
+\end{tabular*}
+\end{tbl}
+
+每日 66 条时，阈值为 70\% 和 80\% 的四组比较中，两种模型的命中数相差均不超过 5 次。阈值为 90\% 时，融合模型在全天统一排序和逐小时排序下分别多命中 12 次和 14 次，召回率分别提高 2.16 和 2.52 个百分点，95\% 置信区间分别为 $[0.65,3.43]$ 和 $[0.87,4.09]$ 个百分点。每日名额增加至 132 条时，前者少命中 3 次，后者持平。可见，序列网络带来的改善取决于平台如何界定高占用状态，以及每天能核查多少条预警。
+
+另一个值得注意的现象是，90\% 阈值下，高占用树的越线 AP 为 0.2935，高于融合模型的 0.2654，但在每天只选 66 条时，融合模型反而命中更多。AP 衡量全部候选的整体排序表现，而平台实际能识别多少次越线，取决于排在前列的候选中有多少真正越线。因此，评估模型时应同时报告整体排序表现和给定预警名额下的命中数。
+
+\btxt{区间估计与解释范围。}附录沿用正文的七日循环块配对重采样方法，同时抽取两种方案在相同日期的命中数及实际越线数，每次按总数计算召回率差。重复 5\,000 次，取第 2.5 和第 97.5 百分位作为区间端点。各区间仅针对单项比较，未作多重比较校正。所有设置使用同一测试期，结果用于考察结论对实验设定的敏感性，不能替代新月份的独立验证。
+\end{document}

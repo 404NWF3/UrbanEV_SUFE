@@ -1,8 +1,8 @@
 Nature Figure PDF Text Audit
-pdf: fig4.pdf
+pdf: figures/figmodel.pdf
 minimum required: 5 pt
-minimum found: 7.4 pt
-text runs: 12
+minimum found: 7.1925 pt
+text runs: 37
 below minimum: 0
 spacing issues: 0
 verdict: PASS

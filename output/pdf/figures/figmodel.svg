@@ -1,0 +1,380 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="464pt" height="260pt" viewBox="0 0 464 260" font-family="Arial Unicode MS" fill="#192F46"><title>树与序列融合模型的预测流程与训练目标</title><rect width="464" height="260" fill="white"/>
+<g id="c-streams">
+<rect x="1" y="2" width="291" height="49" rx="5" fill="#FFF5E7" stroke="#EACCAA" stroke-width="0.65"/>
+<rect x="1" y="58" width="291" height="142" rx="5" fill="#F2F7FC" stroke="#BDD3E8" stroke-width="0.65"/>
+<path d="M8 105 H222" stroke="#D1E0EE" stroke-width="0.55" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 153 H222" stroke="#D1E0EE" stroke-width="0.55" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="n-features">
+<rect x="10" y="16" width="4.2" height="4.2" rx="0.45" fill="#F3C887" stroke="none" stroke-width="0.65"/>
+<rect x="10" y="21" width="4.2" height="4.2" rx="0.45" fill="#A45C20" stroke="none" stroke-width="0.65"/>
+<rect x="10" y="26" width="4.2" height="4.2" rx="0.45" fill="white" stroke="none" stroke-width="0.65"/>
+<rect x="10" y="31" width="4.2" height="4.2" rx="0.45" fill="#F9DFB6" stroke="none" stroke-width="0.65"/>
+<rect x="15" y="16" width="4.2" height="4.2" rx="0.45" fill="#F9DFB6" stroke="none" stroke-width="0.65"/>
+<rect x="15" y="21" width="4.2" height="4.2" rx="0.45" fill="#E9AE64" stroke="none" stroke-width="0.65"/>
+<rect x="15" y="26" width="4.2" height="4.2" rx="0.45" fill="#F3C887" stroke="none" stroke-width="0.65"/>
+<rect x="15" y="31" width="4.2" height="4.2" rx="0.45" fill="#A45C20" stroke="none" stroke-width="0.65"/>
+<rect x="20" y="16" width="4.2" height="4.2" rx="0.45" fill="#A45C20" stroke="none" stroke-width="0.65"/>
+<rect x="20" y="21" width="4.2" height="4.2" rx="0.45" fill="white" stroke="none" stroke-width="0.65"/>
+<rect x="20" y="26" width="4.2" height="4.2" rx="0.45" fill="#F9DFB6" stroke="none" stroke-width="0.65"/>
+<rect x="20" y="31" width="4.2" height="4.2" rx="0.45" fill="#E9AE64" stroke="none" stroke-width="0.65"/>
+<rect x="25" y="16" width="4.2" height="4.2" rx="0.45" fill="#E9AE64" stroke="none" stroke-width="0.65"/>
+<rect x="25" y="21" width="4.2" height="4.2" rx="0.45" fill="#F3C887" stroke="none" stroke-width="0.65"/>
+<rect x="25" y="26" width="4.2" height="4.2" rx="0.45" fill="#A45C20" stroke="none" stroke-width="0.65"/>
+<rect x="25" y="31" width="4.2" height="4.2" rx="0.45" fill="white" stroke="none" stroke-width="0.65"/>
+<rect x="30" y="16" width="4.2" height="4.2" rx="0.45" fill="white" stroke="none" stroke-width="0.65"/>
+<rect x="30" y="21" width="4.2" height="4.2" rx="0.45" fill="#F9DFB6" stroke="none" stroke-width="0.65"/>
+<rect x="30" y="26" width="4.2" height="4.2" rx="0.45" fill="#E9AE64" stroke="none" stroke-width="0.65"/>
+<rect x="30" y="31" width="4.2" height="4.2" rx="0.45" fill="#F3C887" stroke="none" stroke-width="0.65"/>
+<text x="44" y="24" font-size="8.8" text-anchor="start" fill="#192F46">81 项特征</text>
+<text x="44" y="35" font-size="7.2" text-anchor="start" fill="#192F46">统计、负荷与价格</text>
+</g>
+<g id="n-history">
+<path d="M9 69 V91 H36" stroke="#3C556D" stroke-width="0.65" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 86 L13 81 L15 85 L18 78 L21 83 L23 82 L26 75 L28 79 L32 77 L35 69" stroke="#31669B" stroke-width="1.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="79" font-size="8.8" text-anchor="start" fill="#192F46">历史不可用率</text>
+<text x="44" y="90" font-size="7.2" text-anchor="start" fill="#192F46">过去 168 小时</text>
+</g>
+<g id="n-time">
+<rect x="10" y="119" width="24" height="21" rx="2" fill="white" stroke="#31669B" stroke-width="1"/>
+<rect x="10" y="119" width="24" height="6" rx="1.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<path d="M16 117 v5" stroke="#31669B" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M28 117 v5" stroke="#31669B" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="15" cy="129" r="1.3" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="15" cy="135" r="1.3" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="20" cy="129" r="1.3" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="20" cy="135" r="1.3" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="25" cy="129" r="1.3" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="25" cy="135" r="1.3" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="30" cy="129" r="1.3" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="30" cy="135" r="1.3" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<text x="44" y="127" font-size="8.8" text-anchor="start" fill="#192F46">时间特征</text>
+<text x="44" y="138" font-size="7.2" text-anchor="start" fill="#192F46">小时、星期与周末</text>
+</g>
+<g id="n-prior">
+<rect x="10" y="181" width="3.7" height="7" rx="0.5" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="15" y="175" width="3.7" height="13" rx="0.5" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="20" y="179" width="3.7" height="9" rx="0.5" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="25" y="171" width="3.7" height="17" rx="0.5" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="30" y="167" width="3.7" height="21" rx="0.5" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<path d="M9 189 H36" stroke="#3C556D" stroke-width="0.65" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="175" font-size="8.8" text-anchor="start" fill="#192F46">历史统计</text>
+<text x="44" y="186" font-size="7.2" text-anchor="start" fill="#192F46">越线与充电行为</text>
+</g>
+<g id="e-tree-input">
+<path d="M106 26  H115.4" stroke="#A45C20" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114.7 23.8l4.3 2.2 -4.3 2.2Z" fill="#A45C20"/>
+</g>
+<g id="e-local-input">
+<path d="M106 81  H115.4" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114.7 78.8l4.3 2.2 -4.3 2.2Z" fill="#31669B"/>
+</g>
+<g id="e-time-input">
+<path d="M106 129  H115.4" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114.7 126.8l4.3 2.2 -4.3 2.2Z" fill="#31669B"/>
+</g>
+<g id="e-prior-input">
+<path d="M106 177  H115.4" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114.7 174.8l4.3 2.2 -4.3 2.2Z" fill="#31669B"/>
+</g>
+<g id="n-lightgbm">
+<path d="M135 15 L129 23" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="129" cy="23" r="2.1" fill="white" stroke="#A45C20" stroke-width="0.7"/>
+<path d="M135 15 L141 23" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M141 23 l-4 8" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="135.1" y="29.1" width="3.8" height="3.8" rx="0.45" fill="#F3C887" stroke="#A45C20" stroke-width="0.65"/>
+<path d="M141 23 l4 8" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="143.1" y="29.1" width="3.8" height="3.8" rx="0.45" fill="#F3C887" stroke="#A45C20" stroke-width="0.65"/>
+<circle cx="141" cy="23" r="2.1" fill="white" stroke="#A45C20" stroke-width="0.7"/>
+<circle cx="135" cy="15" r="2.4" fill="#A45C20" stroke="none" stroke-width="0.7"/>
+<path d="M161 15 L155 23" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M155 23 l-4 8" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="149.1" y="29.1" width="3.8" height="3.8" rx="0.45" fill="#F3C887" stroke="#A45C20" stroke-width="0.65"/>
+<path d="M155 23 l4 8" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="157.1" y="29.1" width="3.8" height="3.8" rx="0.45" fill="#F3C887" stroke="#A45C20" stroke-width="0.65"/>
+<circle cx="155" cy="23" r="2.1" fill="white" stroke="#A45C20" stroke-width="0.7"/>
+<path d="M161 15 L167 23" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="167" cy="23" r="2.1" fill="white" stroke="#A45C20" stroke-width="0.7"/>
+<circle cx="161" cy="15" r="2.4" fill="#A45C20" stroke="none" stroke-width="0.7"/>
+<path d="M187 15 L181 23" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="181" cy="23" r="2.1" fill="white" stroke="#A45C20" stroke-width="0.7"/>
+<path d="M187 15 L193 23" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M193 23 l-4 8" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="187.1" y="29.1" width="3.8" height="3.8" rx="0.45" fill="#F3C887" stroke="#A45C20" stroke-width="0.65"/>
+<path d="M193 23 l4 8" stroke="#A45C20" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="195.1" y="29.1" width="3.8" height="3.8" rx="0.45" fill="#F3C887" stroke="#A45C20" stroke-width="0.65"/>
+<circle cx="193" cy="23" r="2.1" fill="white" stroke="#A45C20" stroke-width="0.7"/>
+<circle cx="187" cy="15" r="2.4" fill="#A45C20" stroke="none" stroke-width="0.7"/>
+<text x="161" y="45" font-size="8.8" text-anchor="middle" fill="#192F46">LightGBM</text>
+</g>
+<g id="n-transformer">
+<rect x="123.0" y="67.0" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="123.0" y="71.1" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="123.0" y="75.2" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="123.0" y="79.3" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="127.4" y="67.0" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="127.4" y="71.1" width="3.55" height="3.6" rx="0.4" fill="#C2DBEF" stroke="none" stroke-width="0.65"/>
+<rect x="127.4" y="75.2" width="3.55" height="3.6" rx="0.4" fill="#C2DBEF" stroke="none" stroke-width="0.65"/>
+<rect x="127.4" y="79.3" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="131.8" y="67.0" width="3.55" height="3.6" rx="0.4" fill="#C2DBEF" stroke="none" stroke-width="0.65"/>
+<rect x="131.8" y="71.1" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="131.8" y="75.2" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="131.8" y="79.3" width="3.55" height="3.6" rx="0.4" fill="#C2DBEF" stroke="none" stroke-width="0.65"/>
+<rect x="136.2" y="67.0" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="136.2" y="71.1" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="136.2" y="75.2" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="136.2" y="79.3" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="140.6" y="67.0" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="140.6" y="71.1" width="3.55" height="3.6" rx="0.4" fill="#C2DBEF" stroke="none" stroke-width="0.65"/>
+<rect x="140.6" y="75.2" width="3.55" height="3.6" rx="0.4" fill="#C2DBEF" stroke="none" stroke-width="0.65"/>
+<rect x="140.6" y="79.3" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="145.0" y="67.0" width="3.55" height="3.6" rx="0.4" fill="#C2DBEF" stroke="none" stroke-width="0.65"/>
+<rect x="145.0" y="71.1" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="145.0" y="75.2" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="145.0" y="79.3" width="3.55" height="3.6" rx="0.4" fill="#C2DBEF" stroke="none" stroke-width="0.65"/>
+<rect x="149.4" y="67.0" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="149.4" y="71.1" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="149.4" y="75.2" width="3.55" height="3.6" rx="0.4" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="149.4" y="79.3" width="3.55" height="3.6" rx="0.4" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<g id="e-embedding">
+<path d="M157 75  H166.4" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165.7 72.8l4.3 2.2 -4.3 2.2Z" fill="#31669B"/>
+</g>
+<rect x="174.0" y="66.0" width="2.3" height="2.3" rx="0.15" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="174.0" y="68.65" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="174.0" y="71.3" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="174.0" y="73.95" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="174.0" y="76.6" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="174.0" y="79.25" width="2.3" height="2.3" rx="0.15" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="174.0" y="81.9" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="176.65" y="66.0" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="176.65" y="68.65" width="2.3" height="2.3" rx="0.15" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="176.65" y="71.3" width="2.3" height="2.3" rx="0.15" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="176.65" y="73.95" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="176.65" y="76.6" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="176.65" y="79.25" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="176.65" y="81.9" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="179.3" y="66.0" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="179.3" y="68.65" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="179.3" y="71.3" width="2.3" height="2.3" rx="0.15" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="179.3" y="73.95" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="179.3" y="76.6" width="2.3" height="2.3" rx="0.15" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="179.3" y="79.25" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="179.3" y="81.9" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="181.95" y="66.0" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="181.95" y="68.65" width="2.3" height="2.3" rx="0.15" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="181.95" y="71.3" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="181.95" y="73.95" width="2.3" height="2.3" rx="0.15" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="181.95" y="76.6" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="181.95" y="79.25" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="181.95" y="81.9" width="2.3" height="2.3" rx="0.15" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="184.6" y="66.0" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="184.6" y="68.65" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="184.6" y="71.3" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="184.6" y="73.95" width="2.3" height="2.3" rx="0.15" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="184.6" y="76.6" width="2.3" height="2.3" rx="0.15" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="184.6" y="79.25" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="184.6" y="81.9" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="187.25" y="66.0" width="2.3" height="2.3" rx="0.15" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="187.25" y="68.65" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="187.25" y="71.3" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="187.25" y="73.95" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="187.25" y="76.6" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="187.25" y="79.25" width="2.3" height="2.3" rx="0.15" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<rect x="187.25" y="81.9" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="189.9" y="66.0" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="189.9" y="68.65" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="189.9" y="71.3" width="2.3" height="2.3" rx="0.15" fill="#8AB7DA" stroke="none" stroke-width="0.65"/>
+<rect x="189.9" y="73.95" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="189.9" y="76.6" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="189.9" y="79.25" width="2.3" height="2.3" rx="0.15" fill="#C1DBF0" stroke="none" stroke-width="0.65"/>
+<rect x="189.9" y="81.9" width="2.3" height="2.3" rx="0.15" fill="#31669B" stroke="none" stroke-width="0.65"/>
+<text x="138" y="96" font-size="7.2" text-anchor="middle" fill="#192F46">7 × 24 h</text>
+<text x="183" y="96" font-size="8" text-anchor="middle" fill="#192F46">Transformer</text>
+</g>
+<g id="n-mlp-time">
+<path d="M127 122 L142 120" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 120 L157 122" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 122 L142 126" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 126 L157 122" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 122 L142 132" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 132 L157 122" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 122 L142 138" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 138 L157 122" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 129 L142 120" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 120 L157 129" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 129 L142 126" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 126 L157 129" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 129 L142 132" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 132 L157 129" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 129 L142 138" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 138 L157 129" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 136 L142 120" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 120 L157 136" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 136 L142 126" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 126 L157 136" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 136 L142 132" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 132 L157 136" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 136 L142 138" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 138 L157 136" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="127" cy="122" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="127" cy="129" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="127" cy="136" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="142" cy="120" r="2.1" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="142" cy="126" r="2.1" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="142" cy="132" r="2.1" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="142" cy="138" r="2.1" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="157" cy="122" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="157" cy="129" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="157" cy="136" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<text x="181" y="128" font-size="8.8" text-anchor="middle" fill="#192F46">MLP</text>
+<text x="181" y="139" font-size="7.2" text-anchor="middle" fill="#192F46">时间周期</text>
+</g>
+<g id="n-mlp-prior">
+<path d="M127 170 L142 168" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 168 L157 170" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 170 L142 174" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 174 L157 170" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 170 L142 180" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 180 L157 170" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 170 L142 186" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 186 L157 170" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 177 L142 168" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 168 L157 177" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 177 L142 174" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 174 L157 177" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 177 L142 180" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 180 L157 177" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 177 L142 186" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 186 L157 177" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 184 L142 168" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 168 L157 184" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 184 L142 174" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 174 L157 184" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 184 L142 180" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 180 L157 184" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M127 184 L142 186" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M142 186 L157 184" stroke="#31669B" stroke-width="0.48" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="127" cy="170" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="127" cy="177" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="127" cy="184" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="142" cy="168" r="2.1" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="142" cy="174" r="2.1" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="142" cy="180" r="2.1" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="142" cy="186" r="2.1" fill="#31669B" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="157" cy="170" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="157" cy="177" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<circle cx="157" cy="184" r="2.1" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<text x="181" y="176" font-size="8.8" text-anchor="middle" fill="#192F46">MLP</text>
+<text x="181" y="187" font-size="7.2" text-anchor="middle" fill="#192F46">历史先验</text>
+</g>
+<g id="n-tree-output">
+<g id="e-tree-score">
+<path d="M203 26  H224.4" stroke="#A45C20" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M223.7 23.8l4.3 2.2 -4.3 2.2Z" fill="#A45C20"/>
+</g>
+<text x="257" y="29" font-size="8" text-anchor="middle" fill="#192F46">高占用概率</text>
+<circle cx="257" cy="14" r="5.35" fill="#192F46" stroke="none" stroke-width="0.7"/>
+<text x="257" y="16.55" font-size="7.3" text-anchor="middle" fill="white">S</text>
+</g>
+<circle cx="216" cy="71" r="5.35" fill="#192F46" stroke="none" stroke-width="0.7"/>
+<text x="216" y="73.55" font-size="7.3" text-anchor="middle" fill="white">S</text>
+<g id="e-local-logit">
+<path d="M203 81 H262 V115.5" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 119.5 l-2.2 -4.3 h4.4Z" fill="#31669B"/>
+</g>
+<rect x="210.65" y="113.65" width="10.7" height="10.7" rx="1.4" fill="#007B72" stroke="none" stroke-width="0.65"/>
+<text x="216" y="121.55" font-size="7.3" text-anchor="middle" fill="white">E</text>
+<g id="e-time-logit">
+<path d="M203 129  H249.4" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M248.7 126.8l4.3 2.2 -4.3 2.2Z" fill="#31669B"/>
+</g>
+<rect x="210.65" y="161.65" width="10.7" height="10.7" rx="1.4" fill="#007B72" stroke="none" stroke-width="0.65"/>
+<text x="216" y="169.55" font-size="7.3" text-anchor="middle" fill="white">E</text>
+<g id="e-prior-logit">
+<path d="M203 177 H262 V142.5" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 138.5 l-2.2 4.3 h4.4Z" fill="#31669B"/>
+</g>
+<g id="n-neural-output">
+<circle cx="262" cy="129" r="9" fill="white" stroke="#31669B" stroke-width="1.2"/>
+<text x="262" y="132.05" font-size="9" text-anchor="middle" fill="#31669B">Σ</text>
+<circle cx="280" cy="119" r="5.35" fill="#192F46" stroke="none" stroke-width="0.7"/>
+<text x="280" y="121.55" font-size="7.3" text-anchor="middle" fill="white">S</text>
+</g>
+<g id="e-tree-reference">
+<path d="M281 26  H301.4" stroke="#A45C20" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M300.7 23.8l4.3 2.2 -4.3 2.2Z" fill="#A45C20"/>
+</g>
+<g id="e-neural-reference">
+<path d="M271 129  H301.4" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M300.7 126.8l4.3 2.2 -4.3 2.2Z" fill="#31669B"/>
+</g>
+<g id="n-tree-percentile">
+<path d="M309 13 V35 H340" stroke="#3C556D" stroke-width="0.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310 33 h5 v-2 h4 v-4 h4 v-6 h6 v-4 h4 v-3 h6" stroke="#A45C20" stroke-width="1.45" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="327" cy="21" r="2.25" fill="#A45C20" stroke="white" stroke-width="0.7"/>
+<text x="325" y="46" font-size="7.2" text-anchor="middle" fill="#192F46">验证集百分位</text>
+</g>
+<g id="n-neural-percentile">
+<path d="M309 116 V138 H340" stroke="#3C556D" stroke-width="0.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310 136 h5 v-2 h4 v-4 h4 v-6 h6 v-4 h4 v-3 h6" stroke="#31669B" stroke-width="1.45" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="327" cy="124" r="2.25" fill="#31669B" stroke="white" stroke-width="0.7"/>
+<text x="325" y="149" font-size="7.2" text-anchor="middle" fill="#192F46">验证集百分位</text>
+</g>
+<g id="e-tree-weight">
+<path d="M344 26 H371 V71 H379.4" stroke="#A45C20" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378.7 68.8l4.3 2.2 -4.3 2.2Z" fill="#A45C20"/>
+</g>
+<g id="e-neural-weight">
+<path d="M344 129 H371 V83 H379.4" stroke="#31669B" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378.7 80.8l4.3 2.2 -4.3 2.2Z" fill="#31669B"/>
+</g>
+<text x="356" y="20" font-size="8.8" text-anchor="middle" fill="#A45C20">0.70</text>
+<text x="356" y="123" font-size="8.8" text-anchor="middle" fill="#31669B">0.30</text>
+<g id="n-fusion">
+<circle cx="392" cy="77" r="11" fill="#007B72" stroke="none" stroke-width="0.7"/>
+<text x="392" y="80" font-size="9" text-anchor="middle" fill="white">Σ</text>
+<text x="392" y="101" font-size="8" text-anchor="middle" fill="#192F46">加权融合</text>
+</g>
+<g id="e-ranking">
+<path d="M403 77  H419.4" stroke="#007B72" stroke-width="1.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M418.7 74.8l4.3 2.2 -4.3 2.2Z" fill="#007B72"/>
+</g>
+<g id="n-ranking">
+<rect x="427" y="65" width="29" height="4.5" rx="0.9" fill="#007B72" stroke="none" stroke-width="0.65"/>
+<rect x="427" y="72" width="22" height="4.5" rx="0.9" fill="#449C97" stroke="none" stroke-width="0.65"/>
+<rect x="427" y="79" width="16" height="4.5" rx="0.9" fill="#78B8B2" stroke="none" stroke-width="0.65"/>
+<rect x="427" y="86" width="9" height="4.5" rx="0.9" fill="#AECDC9" stroke="none" stroke-width="0.65"/>
+<text x="442" y="101" font-size="8" text-anchor="middle" fill="#192F46">风险排序</text>
+</g>
+<g id="c-legend">
+<path d="M305 161 H461" stroke="#B8C9D2" stroke-width="0.65" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="312" cy="174" r="5.35" fill="#192F46" stroke="none" stroke-width="0.7"/>
+<text x="312" y="176.55" font-size="7.3" text-anchor="middle" fill="white">S</text>
+<text x="323" y="177" font-size="8" text-anchor="start" fill="#192F46">高占用</text>
+<rect x="377.65" y="168.65" width="10.7" height="10.7" rx="1.4" fill="#007B72" stroke="none" stroke-width="0.65"/>
+<text x="383" y="176.55" font-size="7.3" text-anchor="middle" fill="white">E</text>
+<text x="394" y="177" font-size="8" text-anchor="start" fill="#192F46">首次越线</text>
+<circle cx="312" cy="191" r="5.4" fill="white" stroke="#31669B" stroke-width="0.7"/>
+<text x="312" y="193.5" font-size="7.2" text-anchor="middle" fill="#31669B">Σ</text>
+<text x="323" y="194" font-size="7.2" text-anchor="start" fill="#192F46">可学习权重</text>
+<circle cx="383" cy="191" r="5.4" fill="#007B72" stroke="none" stroke-width="0.7"/>
+<text x="383" y="193.5" font-size="7.2" text-anchor="middle" fill="white">Σ</text>
+<text x="394" y="194" font-size="7.2" text-anchor="start" fill="#192F46">固定权重</text>
+</g>
+<g id="c-losses">
+<path d="M2 211 H462" stroke="#AABFCD" stroke-width="0.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="5" y="227" font-size="8.8" text-anchor="start" fill="#192F46">LightGBM</text>
+<text x="5" y="244" font-size="8" text-anchor="start" fill="#192F46">二元交叉熵</text>
+<path d="M64 219 V253" stroke="#B6CAD6" stroke-width="0.65" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="77" y="228" font-size="8" text-anchor="start" fill="#192F46">神经网络损失 =</text>
+<text x="159" y="228" font-size="8.8" text-anchor="middle" fill="#192F46">主损失</text>
+<text x="159" y="245" font-size="7.2" text-anchor="middle" fill="#192F46">综合得分的加权交叉熵</text>
+<text x="270" y="228" font-size="8.8" text-anchor="middle" fill="#192F46">分支损失之和</text>
+<text x="270" y="245" font-size="7.2" text-anchor="middle" fill="#192F46">各分支的加权交叉熵</text>
+<text x="399" y="228" font-size="8.8" text-anchor="middle" fill="#192F46">排序损失</text>
+<text x="399" y="245" font-size="7.2" text-anchor="middle" fill="#192F46">同小时排序（ListNet）</text>
+<text x="207" y="228" font-size="8.8" text-anchor="middle" fill="#192F46">+  0.3 ×</text>
+<text x="337" y="228" font-size="8.8" text-anchor="middle" fill="#192F46">+  0.2 ×</text>
+</g>
+</svg>
