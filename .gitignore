@@ -8,3 +8,5 @@ __pycache__/
 
 output/pdf/main_deai.tex
 output/pdf/main_deai.pdf
+
+/dist

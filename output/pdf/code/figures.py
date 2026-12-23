@@ -99,7 +99,7 @@ def one():
     write(f,1)
 def two():
     df=read('val_events')
-    f,a,b=frame(['越线前一小时的不可用率','漏检事件在日榜中的位置'],h=60,left=13,gap=24,right=5)
+    f,a,b=frame(['越线前一小时的不可用率','漏检事件在当日排序中的位置'],h=60,left=13,gap=24,right=5)
     a.grid(False)
     a.grid(axis='y',color=GRID,lw=.5)
     for m,c in [(True,BLUE),(False,ORANGE)]:
@@ -126,7 +126,7 @@ def three():
     for suffix,c in [('',TEAL),('_hourly',BLUE)]:
         gap=(d['fusion'+suffix]-d['high'+suffix]).cumsum()
         a.step(np.arange(1,60),gap,where='post',lw=1.35,color=c)
-    guide(a,[Line2D([],[],c=TEAL,lw=1.5,label='离线日榜'),Line2D([],[],c=BLUE,lw=1.5,label='逐小时回放')])
+    guide(a,[Line2D([],[],c=TEAL,lw=1.5,label='全天统一排序'),Line2D([],[],c=BLUE,lw=1.5,label='逐小时排序')])
     a.set_xticks([1,16,32,46,59],['1/1','1/16','2/1','2/15','2/28'])
     a.set(xlim=(0,60),xlabel='测试日期（月 / 日）')
     t=read('fusion/pairs').set_index('ref').loc[['neural','high','neural_hourly','high_hourly']]
@@ -136,7 +136,7 @@ def three():
         b.errorbar(row.pp,i,xerr=[[row.pp-row.lo],[row.hi-row.pp]],fmt='o',ms=4.0,
                    c=TEAL if i>=2 else BLUE,elinewidth=1.05,capsize=2,capthick=.85)
     b.set_yticks(y,['序列网络','高占用树']*2)
-    guide(b,[dot(TEAL,'离线日榜'),dot(BLUE,'逐小时回放')])
+    guide(b,[dot(TEAL,'全天统一排序'),dot(BLUE,'逐小时排序')])
     b.set(ylim=(-.65,3.65),xlabel='融合模型减去单个模型（百分点）')
     write(f,3)
 
